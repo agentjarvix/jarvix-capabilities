@@ -20,8 +20,20 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
 
 - Takes part in WhatsApp groups, understanding who said what and answering when it is its turn.
   It works only through the whatsapp-gateway. When it speaks is configured in the capability,
-  with any or all of: when it is called, when it has work in progress there, and when it can
-  help.
+  with any or all of these:
+  - **When it is called:** someone names it, answers it, or writes a message that is certainly
+    for it. With only this one, it never speaks by itself, not even to ask for a confirmation
+    that is missing. The news of the work go in private to who opened it, and a request that
+    writes in the group is refused with a clear error.
+  - **When it has work in progress there:** it also speaks by itself about that work, such as
+    with news or to ask who has not confirmed the schedule.
+  - **When it can help:** it joins the conversation by itself when it is certain that it helps.
+    It considers every message, so it costs more and may bother people.
+- Without a choice, the first two are on, as in Jarvix. The third is on only when chosen.
+- When the capability is off, Envoy treats every group of that tenant as `BLOCKED`, and a
+  request that uses a group is refused with a clear error. The state of each group is kept for
+  when it is on again. A group with work that whoever turned it off chose to finish is still
+  followed, only for that work, until it ends.
 - Any participant of a group may ask it to be silent there. It returns when someone
   calls it.
 - In a group, a capability may take note of something in silence, such as "the coffee is

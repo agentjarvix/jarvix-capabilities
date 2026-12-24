@@ -22,6 +22,10 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
   The person's number is the proof of identity. While the approval waits, the other people keep
   talking with Envoy and get answers. When it is decided, Envoy returns to the subject. The
   request for approval belongs to the work, not to a conversation.
+- When the capability is off, Envoy asks nobody for an OK. An action that needs one is never
+  done without it: the application is told that the OK is waiting for nobody, and that action
+  waits while the rest of the work goes on. The application may turn the capability on, say in
+  the request that the action is free, or cancel the work.
 
 ## From the current Jarvix
 
