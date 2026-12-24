@@ -1,0 +1,219 @@
+import { CapabilityManifestSchema, envoyExtensionKey } from "@jarvix/sdk/capability";
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { closingSummary } from "../src/notice-reply.ts";
+import { noticeFor } from "../src/notice.ts";
+import { Base, conversationId, workRun } from "./support.ts";
+
+const notice = { text: "Oi, {name}! A reunião é amanhã às 9h. Você confirma?", noticeOnly: true };
+const team = (size: number): readonly string[] =>
+  Array.from({ length: size }, (_, index) => `Pessoa ${String(index + 1)}`);
+
+describe("the package", () =>
+{
+  const { [envoyExtensionKey]: envoy } = CapabilityManifestSchema.parse(
+    JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8")),
+  ).extensions;
+
+  it("needs Follow-up, the decision model and its own timers", () =>
+  {
+    expect(envoy.requires).toEqual(["follow-up"]);
+    expect(envoy.modelAliases).toEqual(["decision"]);
+    expect(envoy.wakes).toEqual([{ on: "TIMER" }]);
+    expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(envoy.runs));
+  });
+
+  it("joins only the works that no capability opened", () =>
+  {
+    const { capability } = new Base([]);
+    expect(Object.keys(capability.tools?.(workRun()) ?? {})).toEqual(["send_notice"]);
+    expect(capability.tools?.(workRun({ workCapability: "delegated-conversations" }))).toEqual({});
+    expect(capability.tools?.(workRun({ kind: "CONVERSATION", owner: { conversationId } }))).toEqual({});
+  });
+});
+
+describe("sending", () =>
+{
+  it("sends one text to the whole list, each with their name, 8 seconds apart", async () =>
+  {
+    const base = new Base(team(40));
+    expect(await base.call(notice)).toEqual({ scheduled: 40, text: notice.text });
+    const due = base.timers.map(({ dueAt }) => Date.parse(dueAt));
+    expect(due.map((at) => at - (due[0] ?? 0))).toEqual(due.map((_, index) => index * 8_000));
+    await base.sweep();
+    expect(base.send).toHaveBeenCalledTimes(40);
+    expect(base.send.mock.calls.map(([{ text }]) => text)).toEqual(
+      team(40).map((name) => `Oi, ${name}! A reunião é amanhã às 9h. Você confirma?`),
+    );
+    expect(new Set(base.send.mock.calls.map(([{ operationId }]) => operationId)).size).toBe(40);
+    expect(base.timers.every(({ status, personId }) => status === "DELIVERED" && personId === null)).toBe(
+      true,
+    );
+  });
+
+  it("holds until the next day what the number's limit left out, and then sends only that", async () =>
+  {
+    const base = new Base(team(40));
+    await base.call(notice);
+    const retryAt = "2026-12-25T00:00:00Z";
+    const send = base.send.getMockImplementation();
+    if (send === undefined) throw new Error("No send");
+    base.send.mockImplementation((...sent) =>
+      base.send.mock.calls.length > 25 ? Promise.resolve({ status: "DEFERRED", retryAt }) : send(...sent)
+    );
+    const results = await base.sweep();
+    expect(results.filter(({ delivery }) => delivery.kind === "DELIVERED")).toHaveLength(25);
+    expect(results.slice(25).map(({ delivery }) => delivery))
+      .toEqual(Array.from({ length: 15 }, () => ({ kind: "DEFERRED", until: retryAt })));
+    expect(await base.capability.context?.(workRun())).toMatchObject({
+      notice: { waitingToGoOut: team(40).slice(25).map((_, index) => `P${String(index + 26)}`) },
+    });
+    base.send.mockClear();
+    base.send.mockImplementation(send);
+    await base.sweep();
+    expect(base.send.mock.calls.map(([{ participantId }]) => participantId))
+      .toEqual(team(40).slice(25).map((_, index) => `person-${String(index + 26)}`));
+  });
+
+  it("keeps the first text and gives it once to each person, whatever the tool is asked again", async () =>
+  {
+    const base = new Base(["Ana", "Bia"]);
+    await base.call({ ...notice, participantReferences: ["P1"] });
+    expect(await base.call({ ...notice, text: "{name}, outro texto" })).toEqual({
+      scheduled: 1,
+      text: notice.text,
+    });
+    expect(await base.call(notice)).toEqual({ scheduled: 0, text: notice.text });
+    expect(base.timers).toHaveLength(2);
+    await base.sweep();
+    expect(await base.call(notice)).toEqual({ scheduled: 0, reason: "NO_ONE_TO_WRITE_TO" });
+    expect(await base.call({ ...notice, participantReferences: ["P1"] })).toEqual({
+      scheduled: 0,
+      reason: "ALREADY_CONTACTED",
+      participantReferences: ["P1"],
+    });
+  });
+
+  it("refuses someone who is not in the work, and a text without the name", async () =>
+  {
+    const base = new Base(["Ana"]);
+    expect(await base.call({ ...notice, participantReferences: ["P1", "P9"] })).toEqual({
+      scheduled: 0,
+      reason: "UNKNOWN_PARTICIPANT",
+      participantReferences: ["P9"],
+    });
+    await base.call({ ...notice, text: "Oi! Você confirma?" });
+    expect(base.timers).toEqual([]);
+  });
+
+  it("wakes the work for who it could not reach, tries a failure again and drops who was erased", async () =>
+  {
+    const base = new Base(["Ana", "Bia", "Caio", "Davi", "Eva"]);
+    await base.call(notice);
+    base.people = base.people.filter(({ name }) => name !== "Eva");
+    base.send.mockResolvedValueOnce({ status: "REFUSED", reason: "UNVERIFIED" })
+      .mockResolvedValueOnce({ status: "NOT_SENT" })
+      .mockRejectedValueOnce(new Error("The gateway is down"))
+      .mockResolvedValueOnce({ status: "UNCONFIRMED", conversationId });
+    expect((await base.sweep()).map(({ delivery }) => delivery)).toEqual([
+      { kind: "WAKE_WORK" },
+      { kind: "WAKE_WORK" },
+      { kind: "RETRY" },
+      { kind: "DELIVERED", conversationId },
+      { kind: "DROPPED", reason: "NOT_RELEVANT" },
+    ]);
+  });
+
+  it.each([
+    ["Oi, {name}! Você vem?", "Ana", "Oi, Ana! Você vem?"],
+    ["Oi, {name}! Você vem?", "$& Ana", "Oi, $& Ana! Você vem?"],
+    ["Oi {name}, você vem?", null, "Oi, você vem?"],
+    ["{name}, você vem?", null, "você vem?"],
+  ])("writes %s for %s", (text, name, written) =>
+  {
+    expect(noticeFor(text, name)).toBe(written);
+  });
+});
+
+describe("reading the answers", () =>
+{
+  async function sent(names: readonly string[], noticeOnly = true): Promise<Base>
+  {
+    const base = new Base(names);
+    await base.call({ ...notice, noticeOnly });
+    await base.sweep();
+    return base;
+  }
+  const closes = { action: "CLOSE_WORK", summary: "Todas as pessoas que receberam o aviso responderam." };
+
+  it("records a clear answer, and the work ends by itself when it is all there is to do", async () =>
+  {
+    const base = await sent(["Ana", "Bia"]);
+    base.decide.mockReturnValueOnce("CONFIRMED").mockReturnValueOnce("CANNOT");
+    expect(await base.reply("person-1", "Confirmo!"))
+      .toEqual({ action: "ANSWERED", answer: "CONFIRMED", whenEveryoneAnswered: closes });
+    expect(await base.reply("person-2", "Não consigo"))
+      .toEqual({ action: "ANSWERED", answer: "CANNOT", whenEveryoneAnswered: closes });
+  });
+
+  it("wakes the work at the last answer when the request asks for something else", async () =>
+  {
+    const base = await sent(["Ana"], false);
+    base.decide.mockReturnValue("CONFIRMED");
+    expect(await base.reply("person-1", "Sim"))
+      .toEqual({ action: "ANSWERED", answer: "CONFIRMED", whenEveryoneAnswered: { action: "WAKE_WORK" } });
+  });
+
+  it("does not end while the notice still has to go out to someone", async () =>
+  {
+    const base = new Base(["Ana", "Bia"]);
+    await base.call(notice);
+    base.change("person-1", { status: "REPLIED" });
+    base.decide.mockReturnValue("CONFIRMED");
+    expect(await base.reply("person-1", "Sim"))
+      .toEqual({ action: "ANSWERED", answer: "CONFIRMED", whenEveryoneAnswered: null });
+  });
+
+  it("ends when everyone answered before the sweep saved that their notices went out", async () =>
+  {
+    const base = new Base(["Ana", "Bia"]);
+    await base.call(notice);
+    base.change("person-1", { status: "REPLIED" });
+    base.change("person-2", { status: "REPLIED" });
+    base.decide.mockReturnValue("CONFIRMED");
+    expect(base.timers.every(({ status }) => status === "PENDING")).toBe(true);
+    expect(await base.reply("person-2", "Sim")).toMatchObject({ whenEveryoneAnswered: closes });
+  });
+
+  it.each(["OTHER", "REFUSAL"] as const)("leaves to the work what the model read as %s", async (picked) =>
+  {
+    const base = await sent(["Ana"]);
+    base.decide.mockReturnValue(picked);
+    expect(await base.reply("person-1", "Vou tentar, que horas é?")).toEqual({ action: "WAKE_WORK" });
+  });
+
+  it("asks no model in a work without a notice, nor about a reply without text", async () =>
+  {
+    expect(await new Base(["Ana"]).reply("person-1", "Oi")).toEqual({ action: "WAKE_WORK" });
+    const base = await sent(["Ana"]);
+    expect(await base.reply("person-1", " ")).toEqual({ action: "WAKE_WORK" });
+    expect(base.decide).not.toHaveBeenCalled();
+  });
+
+  it("shows the work who confirmed and who cannot", async () =>
+  {
+    const base = await sent(["Ana", "Bia", "Caio"]);
+    base.change("person-1", { answer: "CONFIRMED" });
+    base.change("person-2", { answer: "CANNOT" });
+    expect(await base.capability.context?.(workRun())).toEqual({
+      notice: { text: notice.text, waitingToGoOut: [], confirmed: ["P1"], cannot: ["P2"] },
+    });
+    expect(await new Base(["Ana"]).capability.context?.(workRun())).toEqual({});
+  });
+
+  it("writes the end in the language of the work, or in English", () =>
+  {
+    expect(closingSummary("es-MX")).toMatch(/^Todas las personas/u);
+    expect(closingSummary("fr")).toMatch(/^Everyone/u);
+  });
+});

@@ -35,6 +35,8 @@ export class Base
     const host: CapabilityHost = {
       name: "follow-up",
       models: unused,
+      classifier: unused,
+      participants: { list: unused, sendNotice: unused },
       workersAi: unused,
       tavilyQuota: { reserve: unused, exhaust: unused },
       media: { store: unused },

@@ -14,7 +14,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@jarvix/sdk": "file:../../vendor/jarvix-sdk-0.1.0-1131be7.tgz",
+    "@jarvix/sdk": "file:../../vendor/jarvix-sdk-0.1.0-c87f1fd.tgz",
     "@mastra/core": "1.91.0"
   }
 }
