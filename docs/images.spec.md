@@ -65,6 +65,7 @@ Jarvix uses it. The project owns its own design, releases and documentation.
   its identity without describing it in each request. The library ships a default
   theme; each application sets its own once. A free layout uses only the theme's
   named colors and sizes, never raw values, so a model-written layout always keeps
+  the application's identity. Other products will also use rich-reply.
 - Charts cover at least bar, line and pie.
 - Rendering runs in-process, without a browser and with no network access at
   runtime. Fonts and the full color emoji set are bundled. Accented text, such as
