@@ -1,0 +1,46 @@
+{
+  "name": "follow-up",
+  "version": "0.1.0",
+  "description": "Insists when the person does not answer, and notices what needs attention.",
+  "extensions": {
+    "org.jarvix.envoy": {
+      "kind": "CORE",
+      "entry": "./dist/index.js",
+      "settings": {
+        "type": "object",
+        "properties": {
+          "intervalMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The pace of insistence. Without it, the model decides from the urgency."
+          },
+          "maximumAttempts": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many times it insists after the first message."
+          },
+          "unrequestedDailyLimit": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 2,
+            "description": "How many messages that nobody asked for a person or a group may get in a day."
+          }
+        }
+      },
+      "runs": {
+        "conversation": ["CONVERSATION"],
+        "work": ["WORK"],
+        "composition": ["COMPOSITION"]
+      },
+      "wakes": [
+        {
+          "on": "MESSAGE",
+          "scope": "ANY"
+        },
+        {
+          "on": "TIMER"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+packages:
+  - capabilities/*
+
+allowBuilds:
+  dprint: true
+  unrs-resolver: false

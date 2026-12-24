@@ -1,0 +1,373 @@
+import type { CapabilityRun } from "@jarvix/sdk/capability";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  Base,
+  caseId,
+  caseRun,
+  conversationId,
+  conversationRun,
+  groupId,
+  groupRun,
+  personId,
+} from "./support.ts";
+
+beforeAll(() =>
+{
+  vi.useFakeTimers({ now: new Date("2026-12-01T12:00:00Z"), toFake: ["Date"] });
+});
+afterAll(() =>
+{
+  vi.useRealTimers();
+});
+
+const commitment = { dueAt: "2026-12-02T09:00:00-03:00", context: "Tell whether the plumber answered" };
+const idleCheck = {
+  dueAt: "2026-12-04T15:00:00Z",
+  context: "Ask whether it still needs help",
+  relevance: 0.6,
+};
+const checkIn = {
+  subject: "Consulta",
+  dueAt: "2026-12-13T12:00:00Z",
+  context: "Ask how the appointment on the 12th went",
+  relevance: 0.7,
+};
+
+describe("case_schedule_follow_up", () =>
+{
+  it("schedules a requested commitment at its exact moment, for the Person or the whole Group", async () =>
+  {
+    const base = new Base();
+    expect(await base.call(caseRun(), "case_schedule_follow_up", commitment)).toEqual({ scheduled: true });
+    const inGroup = caseRun("operation:g", {
+      timerBinding: {
+        personId: null,
+        ownerGroupId: groupId,
+        conversationId,
+        work: { workId: caseId, revision: "3" },
+        operationId: "operation:g",
+      },
+    });
+    await base.call(inGroup, "case_schedule_follow_up", commitment);
+    expect(base.timers).toMatchObject([
+      {
+        personId,
+        ownerGroupId: null,
+        conversationId: null,
+        workId: caseId,
+        dueAt: commitment.dueAt,
+        settings: { source: "CASE", requested: true, relevance: 1 },
+      },
+      { personId: null, ownerGroupId: groupId, conversationId },
+    ]);
+  });
+
+  it("keeps the one of the same day when the Case is woken, whatever its wording, and takes another day", async () =>
+  {
+    const base = new Base();
+    await base.call(caseRun(), "case_schedule_follow_up", commitment);
+    const again = { dueAt: "2026-12-02T14:00:00Z", context: "Update the Person on any plumber answer" };
+    expect(await base.call(caseRun("operation:1"), "case_schedule_follow_up", again)).toEqual({
+      scheduled: false,
+      reason: "ALREADY_SCHEDULED",
+      scheduledDueAt: commitment.dueAt,
+      scheduledContext: commitment.context,
+    });
+    const another = { ...again, dueAt: "2026-12-04T12:00:00Z" };
+    expect(await base.call(caseRun("operation:1"), "case_schedule_follow_up", another)).toEqual({
+      scheduled: true,
+    });
+  });
+
+  it("refuses a moment that is not in the future", async () =>
+  {
+    const base = new Base();
+    const past = { ...commitment, dueAt: "2026-12-01T12:00:00Z" };
+    expect(await base.call(caseRun(), "case_schedule_follow_up", past))
+      .toEqual({ scheduled: false, reason: "NOT_IN_THE_FUTURE" });
+    expect(base.timers).toEqual([]);
+  });
+});
+
+describe("the idle check", () =>
+{
+  it("is one per state of the Case, and a new one replaces the one still waiting", async () =>
+  {
+    const base = new Base();
+    await base.call(caseRun("operation:a"), "case_schedule_idle_check", idleCheck);
+    await base.call(caseRun("operation:b"), "case_schedule_idle_check", idleCheck);
+    expect(base.timers).toMatchObject([{ idempotencyKey: `idle-case:${caseId}:3`, status: "PENDING" }]);
+    await base.call(caseRun("operation:c", {}, "4"), "case_schedule_idle_check", idleCheck);
+    expect(base.timers.map(({ status }) => status)).toEqual(["CANCELLED", "PENDING"]);
+  });
+
+  it("is asked for once before the Case waits, and not when there is one or the Person cancelled it", async () =>
+  {
+    const base = new Base();
+    const run = caseRun();
+    expect(await base.capability.beforeWait?.(run)).toContain("case_schedule_idle_check");
+    expect(await base.capability.beforeWait?.(run)).toBeNull();
+    await base.call(run, "case_schedule_idle_check", idleCheck);
+    expect(await base.capability.beforeWait?.(caseRun())).toBeNull();
+    base.end(base.timers[0]?.timerId ?? "", "CANCELLED");
+    expect(await base.capability.beforeWait?.(caseRun())).toBeNull();
+  });
+
+  it("is asked for again once the last one was delivered", async () =>
+  {
+    const base = new Base();
+    await base.call(caseRun(), "case_schedule_idle_check", idleCheck);
+    base.end(base.timers[0]?.timerId ?? "", "DELIVERED");
+    expect(await base.capability.beforeWait?.(caseRun())).toContain("case_schedule_idle_check");
+  });
+
+  it("never exists in a message to someone, which keeps only its own reply deadline", async () =>
+  {
+    const base = new Base();
+    const delegation = caseRun("operation:0", { workCapability: "delegated-conversations" });
+    expect(await base.capability.beforeWait?.(delegation)).toBeNull();
+    expect(await base.capability.tools?.(delegation)).toEqual({});
+  });
+});
+
+describe("schedule_check_in", () =>
+{
+  it("goes to the acting Person, even when asked in a Group", async () =>
+  {
+    const base = new Base();
+    expect(await base.call(groupRun(), "schedule_check_in", checkIn)).toEqual({ scheduled: true });
+    expect(base.timers).toMatchObject([{
+      personId,
+      ownerGroupId: null,
+      settings: { source: "CHECK_IN", requested: false, relevance: 0.7, subject: "Consulta" },
+    }]);
+  });
+
+  it("is one per Person, subject and day, whatever the words it came from", async () =>
+  {
+    const base = new Base();
+    await base.call(conversationRun(), "schedule_check_in", checkIn);
+    const same = {
+      ...checkIn,
+      subject: " CONSULTA ",
+      dueAt: "2026-12-13T18:00:00Z",
+      context: "Check the visit",
+    };
+    expect(await base.call(conversationRun(), "schedule_check_in", same)).toMatchObject({
+      scheduled: false,
+      reason: "ALREADY_SCHEDULED",
+      scheduledDueAt: checkIn.dueAt,
+    });
+    for (const other of [{ ...checkIn, subject: "Dentista" }, { ...checkIn, dueAt: "2026-12-20T12:00:00Z" }])
+    {
+      expect(await base.call(conversationRun(), "schedule_check_in", other)).toEqual({ scheduled: true });
+    }
+  });
+
+  it("refuses an unidentified participant and a moment that is not in the future", async () =>
+  {
+    const base = new Base();
+    expect(await base.call(groupRun(null), "schedule_check_in", checkIn))
+      .toEqual({ scheduled: false, reason: "NO_AUDIENCE" });
+    expect(
+      await base.call(conversationRun(), "schedule_check_in", { ...checkIn, dueAt: "2026-11-30T12:00:00Z" }),
+    )
+      .toEqual({ scheduled: false, reason: "NOT_IN_THE_FUTURE" });
+    expect(base.timers).toEqual([]);
+  });
+});
+
+describe("the Follow-ups in a turn", () =>
+{
+  it("are listed by position, and cancelled by it", async () =>
+  {
+    const base = new Base();
+    const [first, second] = [base.add({ context: "First" }), base.add({ context: "Second" })];
+    const run = conversationRun();
+    expect(await base.call(run, "cancel_follow_up", { index: 0 }))
+      .toEqual({ cancelled: false, reason: "UNKNOWN_INDEX" });
+    expect(await base.capability.context?.(run)).toEqual({
+      followUps: [
+        { index: 0, summary: "First", dueAt: first.dueAt },
+        { index: 1, summary: "Second", dueAt: second.dueAt },
+      ],
+      stoppedCheckInSubjects: [],
+    });
+    expect(await base.call(run, "cancel_follow_up", { index: 1 })).toEqual({ cancelled: true });
+    expect(base.timers.map(({ status }) => status)).toEqual(["PENDING", "CANCELLED"]);
+    expect(await base.call(run, "cancel_follow_up", { index: 1 }))
+      .toEqual({ cancelled: false, reason: "NOT_SCHEDULED" });
+    expect(await base.call(run, "cancel_follow_up", { index: 5 }))
+      .toEqual({ cancelled: false, reason: "UNKNOWN_INDEX" });
+  });
+
+  it("are the Group's in a Group, with nobody's stopped subjects, and none for an unidentified participant", async () =>
+  {
+    const base = new Base();
+    base.add({ context: "The Person's" });
+    base.add({ context: "The Group's", personId: null, ownerGroupId: groupId });
+    expect(await base.capability.context?.(groupRun())).toMatchObject({
+      followUps: [{ summary: "The Group's" }],
+    });
+    expect(await base.capability.context?.(groupRun())).not.toHaveProperty("stoppedCheckInSubjects");
+    expect(await base.capability.context?.(groupRun(null))).toEqual({ followUps: [] });
+  });
+
+  it("are only the Case's own in its run", async () =>
+  {
+    const base = new Base();
+    base.add({ context: "Another" });
+    await base.call(caseRun(), "case_schedule_follow_up", commitment);
+    expect(await base.capability.context?.(caseRun()))
+      .toEqual({ scheduledFollowUps: [{ source: "CASE", ...commitment }] });
+  });
+});
+
+describe("stop_check_ins and resume_check_ins", () =>
+{
+  it("change one subject, cancel its check-ins, and a stopped one is refused in any letter case", async () =>
+  {
+    const base = new Base();
+    base.add({});
+    base.add({ settings: { source: "CHECK_IN", requested: false, relevance: 0.5, subject: "dentista" } });
+    expect(await base.call(conversationRun(), "stop_check_ins", { subject: "Consulta" }))
+      .toEqual({ stoppedSubjects: ["Consulta"], cancelledCheckIns: 1 });
+    expect(base.timers.map(({ status }) => status)).toEqual(["CANCELLED", "PENDING"]);
+    expect(await base.call(conversationRun(), "schedule_check_in", { ...checkIn, subject: "CONSULTA" }))
+      .toEqual({ scheduled: false, reason: "STOPPED_SUBJECT", stoppedSubjects: ["Consulta"] });
+    expect(await base.capability.context?.(conversationRun())).toMatchObject({
+      stoppedCheckInSubjects: ["Consulta"],
+    });
+    expect(await base.call(conversationRun(), "resume_check_ins", { subject: "consulta" }))
+      .toEqual({ stoppedSubjects: [] });
+  });
+
+  it("refuse an unidentified participant", async () =>
+  {
+    await expect(new Base().call(groupRun(null), "stop_check_ins", { subject: "x" })).rejects
+      .toThrow("identified Person");
+  });
+});
+
+describe("insisting", () =>
+{
+  const participantId = "019b0000-0000-7000-8000-0000000000d1";
+  const send = (unanswered: number, operationId = `send:${String(unanswered)}`) => ({
+    workId: caseId,
+    participantId,
+    unanswered,
+    operationId,
+  });
+  const paced = caseRun("operation:0", { settings: { intervalMinutes: 60, maximumAttempts: 2 } });
+
+  it("allows the first message and two more with a limit of 2, and refuses the fourth", async () =>
+  {
+    const base = new Base();
+    const answers = [];
+    for (const unanswered of [0, 1, 2, 3])
+    {
+      answers.push(await base.capability.beforeSend?.(send(unanswered), paced));
+    }
+    expect(answers.slice(0, 3)).toEqual([null, null, null]);
+    expect(answers[3]).toContain("PARTICIPANTS_UNRESPONSIVE");
+  });
+
+  it("looks at the participant again after the pace, with one timer waiting, of the work alone", async () =>
+  {
+    const base = new Base();
+    await base.capability.beforeSend?.(send(0), paced);
+    await base.capability.beforeSend?.(send(0), paced);
+    await base.capability.beforeSend?.(send(1), paced);
+    expect(base.timers).toMatchObject([
+      { status: "CANCELLED" },
+      {
+        status: "PENDING",
+        dueAt: "2026-12-01T13:00:00.000Z",
+        workId: caseId,
+        sourceId: participantId,
+        personId: null,
+        ownerGroupId: null,
+      },
+    ]);
+    const due = base.timers.slice(1);
+    expect(await base.capability.deliverTimers?.(due, paced, new AbortController().signal))
+      .toEqual([{ timerId: due[0]?.timerId, delivery: { kind: "WAKE_WORK" } }]);
+    expect(base.deliver).not.toHaveBeenCalled();
+  });
+
+  it("schedules nothing without a pace, and leaves a message to someone alone", async () =>
+  {
+    const base = new Base();
+    expect(await base.capability.beforeSend?.(send(9), caseRun())).toBeNull();
+    const delegation = { ...paced, workCapability: "delegated-conversations" };
+    expect(await base.capability.beforeSend?.(send(9), delegation)).toBeNull();
+    expect(base.timers).toEqual([]);
+  });
+});
+
+describe("the due Follow-ups", () =>
+{
+  const composition = conversationRun({ kind: "COMPOSITION" });
+  const signal = new AbortController().signal;
+
+  it("drops what is over the daily limit, and one that fails does not stop the others", async () =>
+  {
+    const base = new Base();
+    const due = [0.9, 0.8, 0.1].map((relevance) =>
+      base.add({ settings: { source: "CHECK_IN", requested: false, relevance, subject: null } })
+    );
+    base.deliver.mockRejectedValueOnce(new Error("The model failed"))
+      .mockResolvedValueOnce({ kind: "DELIVERED", conversationId });
+    const results = await base.capability.deliverTimers?.(due, composition, signal);
+    expect(results?.map(({ delivery }) => delivery)).toEqual([
+      { kind: "RETRY" },
+      { kind: "DELIVERED", conversationId },
+      { kind: "DROPPED", reason: "DAILY_LIMIT" },
+    ]);
+  });
+
+  it("follows the daily limit of the run's settings, and refuses one that is not a count", async () =>
+  {
+    const base = new Base();
+    base.deliver.mockResolvedValue({ kind: "DELIVERED", conversationId });
+    const due = [base.add({}), base.add({}), base.add({})];
+    const reached = async (settings: CapabilityRun["settings"]): Promise<number | undefined> =>
+    {
+      const results = await base.capability.deliverTimers?.(due, { ...composition, settings }, signal);
+      return results?.filter(({ delivery }) => delivery.kind === "DELIVERED").length;
+    };
+    expect(await reached({})).toBe(2);
+    expect(await reached({ unrequestedDailyLimit: 3 })).toBe(3);
+    expect(await reached({ unrequestedDailyLimit: 0 })).toBe(0);
+    await expect(reached({ unrequestedDailyLimit: -1 })).rejects.toThrow();
+  });
+
+  it("tells the model the Follow-up, and only an unrequested one may be not relevant", async () =>
+  {
+    const base = new Base();
+    base.deliver.mockResolvedValue({ kind: "DEFERRED" });
+    const requested = { source: "CASE", requested: true, relevance: 1, subject: null };
+    await base.capability.deliverTimers?.(
+      [base.add({}), base.add({ settings: requested })],
+      composition,
+      signal,
+    );
+    const [unrequestedCall, requestedCall] = base.deliver.mock.calls.map(([call]) => call);
+    expect(unrequestedCall?.context).toEqual({
+      followUp: {
+        source: "CHECK_IN",
+        requested: false,
+        dueAt: "2026-12-01T12:00:00Z",
+        scheduledAt: "2026-11-30T12:00:00Z",
+        context: "Ask how the appointment went",
+      },
+    });
+    // A model that fills every field of the strict format still means that nothing goes out.
+    const notRelevant = { decision: "NOT_RELEVANT", message: "", language: "pt-BR" };
+    expect(await unrequestedCall?.message(unrequestedCall.answer.parse(notRelevant))).toBeNull();
+    expect(requestedCall?.answer.safeParse(notRelevant).success).toBe(false);
+    const sent = { decision: "SEND", message: "Como foi a consulta?", language: "pt-BR" };
+    expect(await requestedCall?.message(requestedCall.answer.parse(sent)))
+      .toEqual({ text: "Como foi a consulta?", locale: "pt-BR" });
+  });
+});

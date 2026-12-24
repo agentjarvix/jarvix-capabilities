@@ -1,0 +1,21 @@
+{
+  "name": "media-reading",
+  "version": "0.1.0",
+  "description": "Listens to audio, sees photos and reads PDFs received in the conversation.",
+  "extensions": {
+    "org.jarvix.envoy": {
+      "kind": "CORE",
+      "entry": "./dist/index.js",
+      "wakes": [
+        {
+          "on": "MESSAGE",
+          "scope": "ANY"
+        }
+      ],
+      "modelAliases": [
+        "audio",
+        "photos"
+      ]
+    }
+  }
+}

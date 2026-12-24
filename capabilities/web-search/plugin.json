@@ -1,0 +1,20 @@
+{
+  "name": "web-search",
+  "version": "0.1.0",
+  "description": "Looks something up on the internet during a conversation.",
+  "extensions": {
+    "org.jarvix.envoy": {
+      "kind": "CORE",
+      "entry": "./dist/index.js",
+      "wakes": [
+        {
+          "on": "MESSAGE",
+          "scope": "ANY"
+        }
+      ],
+      "modelAliases": [
+        "web-analysis"
+      ]
+    }
+  }
+}

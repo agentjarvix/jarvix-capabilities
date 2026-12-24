@@ -1,0 +1,34 @@
+{
+  "name": "@agentjarvix/capability-images",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./plugin.json": "./plugin.json"
+  },
+  "files": [
+    "dist",
+    "plugin.json"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "rich-reply": "0.1.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@jarvix/sdk": "file:../../vendor/jarvix-sdk-0.1.0-1131be7.tgz",
+    "@mastra/core": "1.91.0"
+  },
+  "peerDependencies": {
+    "@jarvix/sdk": "0.1.0",
+    "@mastra/core": "1.91.0"
+  }
+}
