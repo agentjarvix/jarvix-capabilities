@@ -16,8 +16,25 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
 
 ## Decided
 
-- Sends the same notice to a list of people and knows who confirmed and who is missing.
-- The decision model reads whether the person confirmed, cannot or asked something.
+- Sends the same notice to a list of people and knows who confirmed and who is missing. The text
+  is the same for everyone, with each person's name in the greeting.
+- Everyone on the list receives it, at the pace of the number. The limit of people contacted at
+  the same time, in [Coordination](coordination.spec.md), is for choosing among people and does
+  not apply here.
+  - What goes beyond the number's limit for the day goes out on the next one, and the
+    application is told who has not received it yet.
+  - The application decides the size of the list. WhatsApp forbids sending in bulk, so a large
+    list may cost the tenant its number.
+- The decision model reads whether the person confirmed, cannot or asked something. When in
+  doubt, it is not a confirmation, and Envoy asks.
+- A question is answered from what the request says. What Envoy does not know, it checks, as
+  [Conversation](../../jarvix-envoy/docs/base/conversation.spec.md#when-it-does-not-know) says.
+  Until the person confirms or says that they cannot, they count as missing.
+- The application is told each answer when it happens and, at the end, who confirmed, who cannot
+  and who is missing. The work ends when everyone has answered or by its deadline, as
+  [Work and Requests](../../jarvix-envoy/docs/base/work-and-requests.spec.md#the-end) says.
+- It needs [Follow-up](follow-up.spec.md), which insists with who did not answer. Turning it on
+  also turns on Follow-up, which cannot be turned off while it is on.
 
 ## From the current Jarvix
 

@@ -26,7 +26,8 @@ These rules are copied, with their tests. The number is the one of the
 
 - Only a few people are contacted at the same time for one piece of work. The number is
   configured, and it is 3 in the current Jarvix. Within it, the model chooses how many, how long
-  to wait and when to move on, from the urgency and the answers so far. (CASE-053)
+  to wait and when to move on, from the urgency and the answers so far. (CASE-053) A
+  [Notice with Confirmation](notice-with-confirmation.spec.md) goes to its whole list.
 - A number that is not on WhatsApp is skipped without telling who asked. Envoy tries another
   number of the same person or business, and then the next one of the list. When the check
   cannot be finished, it also goes on to another. (CASE-050)

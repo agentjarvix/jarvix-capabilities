@@ -17,6 +17,20 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
 ## Decided
 
 - Talks to gather the information the application asked for, and returns it filled in.
+- It asks only what is missing, a little at a time, and uses what the person already said. It
+  never fills in what nobody said.
+- When an answer is not clear, it asks about it right away. At the end, it sends the person a
+  short summary of what it noted, never a long text.
+  - It returns the information without waiting for an OK of the summary. A correction that comes
+    later goes to the application, as
+    [Work and Requests](../../jarvix-envoy/docs/base/work-and-requests.spec.md#the-end) says.
+- The application says which items are required. When the person does not know one of them or
+  does not want to say it, Envoy explains what it is for, when the application said so, and asks
+  once more. An item that is not required is left behind at the first refusal.
+- It returns what it gathered, with what is missing and why. Without a required item, the
+  application is told that the interview is incomplete.
+- It is a package made only of instructions. When it is off, a request may still ask for data
+  back, without this way of asking.
 
 ## From the current Jarvix
 
