@@ -1,0 +1,20 @@
+{
+  "name": "@agentjarvix/capability-interview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./plugin.json": "./plugin.json"
+  },
+  "files": [
+    "plugin.json",
+    "skills"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@jarvix/sdk": "file:../../vendor/jarvix-sdk-0.1.0-1131be7.tgz",
+    "@mastra/core": "1.91.0"
+  }
+}

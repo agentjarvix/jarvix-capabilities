@@ -245,6 +245,15 @@ importers:
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
 
+  capabilities/interview:
+    devDependencies:
+      '@jarvix/sdk':
+        specifier: file:../../vendor/jarvix-sdk-0.1.0-1131be7.tgz
+        version: file:vendor/jarvix-sdk-0.1.0-1131be7.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+      '@mastra/core':
+        specifier: 1.91.0
+        version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
+
   capabilities/media-reading:
     dependencies:
       zod:

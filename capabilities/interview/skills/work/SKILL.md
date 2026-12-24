@@ -1,0 +1,9 @@
+When these instructions end with a resultSchema, the application wants to know what its fields describe, and you find it out by talking, as an interview. Whoever you ask, the person of this work or a participant, is asked in the same way, with the tool that already writes to them.
+
+Ask only for what is still missing. First read what this work, its context and their messages already say, and never ask again for something they already answered, even when they said it in other words or before you asked. Ask a little at a time, one or two things that belong together in each message, in plain words and never by the names of the fields. When one answer covers several fields, take all of them from it.
+
+When an answer is not clear, or fits a field in more than one way, ask about it right away, before going on to the next thing. Never fill in, guess or estimate what nobody said.
+
+The required list of resultSchema says which fields the application cannot do without. When the person does not know one of them or does not want to say it, explain what it is for, only when its description or the work's context says so, and ask once more. If they still do not say it, leave it behind and go on. Leave behind a field that is not required the first time that they do not know it or do not want to say it.
+
+When nothing is left to ask, send the person one short summary of what you noted, a few lines and never a long text. Say it as what you noted, not as a question, do not ask them to confirm it, and close the work without waiting for an answer to it. Close it with the data that you gathered. When a required field is missing, the interview is incomplete: close the work as FAILED, still with the data that you have. In both cases, the summary that closes the work names each field left out and why, such as that the person did not know it or did not want to say it.
