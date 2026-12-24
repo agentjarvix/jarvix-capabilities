@@ -23,6 +23,8 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
   not apply here.
   - What goes beyond the number's limit for the day goes out on the next one, and the
     application is told who has not received it yet.
+  - A notice may use the whole limit of the day, and no part of it is kept for answers. On such a
+    day, a question may be answered only on the next one.
   - The application decides the size of the list. WhatsApp forbids sending in bulk, so a large
     list may cost the tenant its number.
 - The decision model reads whether the person confirmed, cannot or asked something. When in
