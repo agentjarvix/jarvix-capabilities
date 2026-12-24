@@ -1,8 +1,8 @@
 # Jarvix Capabilities — Vision
 
 > Why this repository exists, for whom, what it promises and how success is judged. The
-> rules of a capability belong to Envoy's Specification, `docs/jarvix-envoy.spec.md` in the
-> `jarvix-envoy` repository.
+> rules of a capability belong to Envoy's Specification, `docs/base/capabilities.spec.md` in
+> the `jarvix-envoy` repository.
 
 ## Purpose
 
