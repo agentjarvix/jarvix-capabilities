@@ -1,17 +1,18 @@
 # Jarvix Capabilities — Vision
 
 > Why this repository exists, for whom, what it promises and how success is judged. The
-> rules of a capability belong to Envoy's Specification, `docs/base/capabilities.spec.md` in
-> the `jarvix-envoy` repository.
+> rules of each capability are in its own Specification, beside this document. What all of
+> them have in common is in `docs/base/capabilities.spec.md`, in the `jarvix-envoy`
+> repository.
 
 ## Purpose
 
-Jarvix Capabilities is where the community teaches Jarvix Envoy new ways of dealing with
-people.
+Jarvix Capabilities is where Jarvix Envoy gets its ways of dealing with people: the ones
+that come with it, and the ones that the community teaches it.
 
-Envoy comes with what every product needs, such as insisting when someone does not answer.
-No team alone can foresee the rest. Whoever needs something else writes it once, as a
-plugin, and everyone can use it.
+The ones that come with Envoy cover what every product needs, such as insisting when someone
+does not answer. No team alone can foresee the rest. Whoever needs something else writes it
+once, as a plugin, and everyone can use it.
 
 ## What a capability is
 
@@ -44,8 +45,9 @@ instructions, so someone who knows the work and does not program can also contri
 - **It is about how to deal with people, not about a subject.** Negotiating a price is a
   capability. The catalog of who sells is a subject, and belongs to a service, in the
   `jarvix-services` repository.
-- **It is a catalog and the home of the community's capabilities.** The ones that come with
-  Envoy live with it, and follow the same format.
+- **It is the home of every capability.** The ones that come with Envoy and the catalog of
+  the community's are here, in the same format. The first ones are also the example for
+  whoever writes a new one.
 - **It is not a second class.** A capability of the community can do what one of Envoy's own
   can.
 - **It is not a place for what belongs to a single product.** That one stays with the
