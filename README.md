@@ -14,11 +14,8 @@ Each capability is a package with its own Specification. What all of them have i
 | [Follow-up](docs/follow-up.spec.md) | Insisting when the person does not answer, and noticing what needs attention. |
 | [Delegated Conversations](docs/delegated-conversations.spec.md) | Telling, asking or settling something with another person, at someone's request. |
 | [Coordination](docs/coordination.spec.md) | Talking with several people for one objective. |
-| [Groups](docs/groups.spec.md) | Taking part in WhatsApp groups. |
 | [Notice with Confirmation](docs/notice-with-confirmation.spec.md) | The same notice to a list of people, and who confirmed. |
 | [Interview](docs/interview.spec.md) | Talking to gather the information that was asked for. |
-| [Answering Whoever Writes First](docs/answering-whoever-writes-first.spec.md) | People who write without being part of any work. |
-| [Approval](docs/approval.spec.md) | Asking whoever decides before going on. |
 | [Negotiation](docs/negotiation.spec.md) | How far Envoy may go with the other side. |
 | [Media Reading](docs/media-reading.spec.md) | Audio, photos and PDFs that people send. |
 | [Images](docs/images.spec.md) | Answering with a ready image, such as a table or a chart. |
