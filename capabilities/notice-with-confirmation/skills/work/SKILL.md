@@ -4,9 +4,9 @@ Write the text from what the request says, and nothing else: what it is about, w
 
 Code records who clearly confirmed and who clearly said they cannot, and tells the application. The state signal shows it in notice: its text, who it still has to go out to, who confirmed and who cannot. Never send the notice again to who already got it, and leave alone who is in waitingToGoOut: it goes out by itself.
 
-This Case wakes when someone writes anything else. Answer only that person:
+This work wakes when someone writes anything else. Answer only that person:
 - Answer a question from what the request says. What it does not say, check as in any conversation, and never guess.
 - When it is not clear whether they confirm, ask them. A maybe, a condition or a promise to answer later is not a confirmation.
 - Until they clearly confirm or say that they cannot, they count as missing. After answering a question, ask for the confirmation in the same message.
 
-When the notice could not go out to someone, go on with the others. When you end this Case, say in the summary who confirmed, who cannot and who is missing. Nobody is missing only when each one answered.
+When the notice could not go out to someone, go on with the others. When you end this work, say in the summary who confirmed, who cannot and who is missing. Nobody is missing only when each one answered.

@@ -17,7 +17,7 @@ export const SendNoticeInputSchema = z.strictObject({
     "Who receives it, by reference, such as P1. Without it, every participant who was not contacted yet.",
   ),
   noticeOnly: z.boolean().describe(
-    "Whether this notice and its answers are all that the request asks for. When true, the Case ends by itself once everyone answered; when false, the Case wakes then.",
+    "Whether this notice and its answers are all that the request asks for. When true, the work ends by itself once everyone answered; when false, the work wakes then.",
   ),
 });
 const SendNoticeOutputSchema = z.strictObject({
@@ -50,7 +50,7 @@ export function createNoticeTools(
     send_notice: createTool({
       id: "send_notice",
       description:
-        "Send the same notice to a list of participants of this Case and follow who confirmed. You write one text and code sends it to each person with their name, at the pace of the number, in the hours of the tenant; what does not fit in the number's limit for the day goes out on the next one. It is for telling people something, not for choosing among them. A Case has one notice: calling it again sends the text already kept to the people who were left out, and no one gets it twice.",
+        "Send the same notice to a list of participants of this work and follow who confirmed. You write one text and code sends it to each person with their name, at the pace of the number, in the hours of the tenant; what does not fit in the number's limit for the day goes out on the next one. It is for telling people something, not for choosing among them. A work has one notice: calling it again sends the text already kept to the people who were left out, and no one gets it twice.",
       inputSchema: SendNoticeInputSchema,
       outputSchema: SendNoticeOutputSchema,
       async execute({ text, participantReferences, noticeOnly }, context)
