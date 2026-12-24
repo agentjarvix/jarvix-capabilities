@@ -25,6 +25,8 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
   nobody is left, it ends as not achieved.
 - Without a pace set, the model decides from the urgency, as Jarvix does with providers.
 - The tenant sets the normal pace of insistence, and a request may change its own.
+- How many messages that nobody asked for a person or a group may get in a day is a setting of
+  the capability. Without a choice, it is 2, as in Jarvix.
 - Noticing that something needs attention, such as a student who stopped coming, is a
   capability, close to the current Jarvix's Follow-up. It is not a fixed duty of the
   application or of Envoy.

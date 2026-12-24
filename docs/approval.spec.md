@@ -35,5 +35,7 @@ These rules are copied, with their tests. The number is the one of the
   the other side. (CASE-085)
 - The OK has to be a message of the person who decides, about that work. Another message is
   refused, and so is someone who has no access to the work. (CASE-086)
-- In work opened in a group, any member may give the OK. Personal work that was mentioned in a
-  group is decided by its owner, there or in private. (CONV-134)
+- In work opened in a group, who may give the OK is a choice of the application, as
+  [Work and Requests](../../jarvix-envoy/docs/base/work-and-requests.spec.md#mandate) says. In
+  Jarvix Assistant, it is any member. Personal work that was mentioned in a group is decided by
+  its owner, there or in private. (CONV-134)
