@@ -1,5 +1,10 @@
 import { defineCapability } from "@agentjarvix/sdk/capability";
-import { NegotiationSettingsSchema } from "@agentjarvix/sdk/contract";
+import { z } from "zod";
+
+/** The same field as the manifest's settings. */
+const NegotiationSettingsSchema = z.strictObject({
+  limits: z.string().max(4_000).regex(/\S/u).optional(),
+});
 
 /** The base checks each offer against the limits; here, the work's agent only reads what they are. */
 export default defineCapability(() => ({
