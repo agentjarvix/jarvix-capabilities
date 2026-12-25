@@ -36,7 +36,7 @@ export class Base
       name: "follow-up",
       models: unused,
       classifier: unused,
-      participants: { list: unused, sendNotice: unused },
+      participants: { list: unused, replies: unused, sendNotice: unused },
       workersAi: unused,
       tavilyQuota: { reserve: unused, exhaust: unused },
       media: { store: unused },

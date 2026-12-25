@@ -6,6 +6,7 @@
     "com.agentjarvix": {
       "kind": "CORE",
       "entry": "./dist/index.js",
+      "joinsOpenedWork": false,
       "requires": ["follow-up"],
       "modelAliases": ["decision"],
       "runs": {

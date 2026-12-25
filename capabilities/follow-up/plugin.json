@@ -6,6 +6,7 @@
     "com.agentjarvix": {
       "kind": "CORE",
       "entry": "./dist/index.js",
+      "joinsOpenedWork": false,
       "settings": {
         "type": "object",
         "properties": {

@@ -27,11 +27,11 @@ describe("the package", () =>
     expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(runtime.runs));
   });
 
-  it("joins only the works that no capability opened", () =>
+  it("joins the works, except one that a capability opened, such as a message to someone", () =>
   {
     const { capability } = new Base([]);
     expect(Object.keys(capability.tools?.(workRun()) ?? {})).toEqual(["send_notice"]);
-    expect(capability.tools?.(workRun({ workCapability: "delegated-conversations" }))).toEqual({});
+    expect(runtime.joinsOpenedWork).toBe(false);
     expect(capability.tools?.(workRun({ kind: "CONVERSATION", owner: { conversationId } }))).toEqual({});
   });
 });

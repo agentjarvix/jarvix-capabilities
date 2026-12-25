@@ -1,4 +1,9 @@
-import type { CapabilityRun } from "@agentjarvix/sdk/capability";
+import {
+  CapabilityManifestSchema,
+  type CapabilityRun,
+  runtimeExtensionKey,
+} from "@agentjarvix/sdk/capability";
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   Base,
@@ -18,6 +23,14 @@ beforeAll(() =>
 afterAll(() =>
 {
   vi.useRealTimers();
+});
+
+it("stays out of a work that a capability opened, such as a message to someone: it is never insisted on", () =>
+{
+  const manifest = CapabilityManifestSchema.parse(
+    JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8")),
+  );
+  expect(manifest.extensions[runtimeExtensionKey].joinsOpenedWork).toBe(false);
 });
 
 const commitment = { dueAt: "2026-12-02T09:00:00-03:00", context: "Tell whether the plumber answered" };
@@ -119,14 +132,6 @@ describe("the idle check", () =>
     await base.call(caseRun(), "case_schedule_idle_check", idleCheck);
     base.end(base.timers[0]?.timerId ?? "", "DELIVERED");
     expect(await base.capability.beforeWait?.(caseRun())).toContain("case_schedule_idle_check");
-  });
-
-  it("never exists in a message to someone, which keeps only its own reply deadline", async () =>
-  {
-    const base = new Base();
-    const delegation = caseRun("operation:0", { workCapability: "delegated-conversations" });
-    expect(await base.capability.beforeWait?.(delegation)).toBeNull();
-    expect(await base.capability.tools?.(delegation)).toEqual({});
   });
 });
 
@@ -295,12 +300,10 @@ describe("insisting", () =>
     expect(base.deliver).not.toHaveBeenCalled();
   });
 
-  it("schedules nothing without a pace, and leaves a message to someone alone", async () =>
+  it("schedules nothing without a pace", async () =>
   {
     const base = new Base();
     expect(await base.capability.beforeSend?.(send(9), caseRun())).toBeNull();
-    const delegation = { ...paced, workCapability: "delegated-conversations" };
-    expect(await base.capability.beforeSend?.(send(9), delegation)).toBeNull();
     expect(base.timers).toEqual([]);
   });
 });

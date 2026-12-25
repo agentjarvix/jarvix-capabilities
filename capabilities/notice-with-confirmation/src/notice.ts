@@ -46,10 +46,10 @@ export async function keepNotice(
   return notice;
 }
 
-/** Null outside a work, and in one that a capability opened, such as a message to someone. */
-export function noticeWork({ kind, owner, workCapability }: CapabilityRun): string | null
+/** Null outside a work. */
+export function noticeWork({ kind, owner }: CapabilityRun): string | null
 {
-  return kind === "WORK" && workCapability === null && "workId" in owner ? owner.workId : null;
+  return kind === "WORK" && "workId" in owner ? owner.workId : null;
 }
 
 /** The text for one person. Without a name, the greeting stays without it. */

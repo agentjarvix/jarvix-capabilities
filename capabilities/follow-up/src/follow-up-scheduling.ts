@@ -68,11 +68,11 @@ interface WorkBinding extends CapabilityTimerBinding
   readonly work: CapabilityWorkState;
 }
 
-/** Null in a work that a capability opened, such as a message to someone: it keeps only its own reply deadline. */
+/** Null outside a work, and in one without anyone to write to. */
 export function workBinding(run: CapabilityRun): WorkBinding | null
 {
   const binding = run.timerBinding;
-  if (run.kind !== "WORK" || run.workCapability !== null || binding === null || binding.work === null)
+  if (run.kind !== "WORK" || binding === null || binding.work === null)
   {
     return null;
   }
@@ -310,8 +310,6 @@ export async function insist(
   now: () => Date = () => new Date(),
 ): Promise<string | null>
 {
-  // A message to someone is not insisted on: the person who asked is told once that there was no answer.
-  if (run.workCapability !== null) return null;
   const { intervalMinutes, maximumAttempts } = FollowUpSettingsSchema.parse(run.settings);
   if (maximumAttempts !== undefined && send.unanswered > maximumAttempts)
   {

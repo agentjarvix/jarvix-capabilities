@@ -29,7 +29,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-e597a72.tgz",
+    "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-bcc769b.tgz",
     "@ai-sdk/provider": "4.0.39",
     "@mastra/core": "1.91.0"
   },

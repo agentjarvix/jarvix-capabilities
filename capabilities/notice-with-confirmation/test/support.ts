@@ -35,6 +35,7 @@ export class Base
   {
     this.people = names.map((name, index) => ({
       participantId: `person-${String(index + 1)}`,
+      personId: `person-${String(index + 1)}`,
       reference: `P${String(index + 1)}`,
       name,
       status: "WAITING",
@@ -59,7 +60,7 @@ export class Base
       media: { store: unused },
       environment: {},
       delivery: { deliver: unused },
-      participants: { list: () => Promise.resolve(this.people), sendNotice: this.send },
+      participants: { list: () => Promise.resolve(this.people), replies: unused, sendNotice: this.send },
       data: {
         read: (key, owner) =>
           Promise.resolve(JSON.parse(this.stored.get(JSON.stringify([key, owner])) ?? "null")),
