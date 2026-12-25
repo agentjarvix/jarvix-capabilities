@@ -1,6 +1,6 @@
 import { defineCapability } from "@agentjarvix/sdk/capability";
 import { z } from "zod";
-import { RichReplyRenderers } from "./rich-reply-renderers.ts";
+import { FontSchema, RichReplyRenderers } from "./rich-reply-renderers.ts";
 import { createRichReplyTools } from "./rich-reply-tools.ts";
 
 const ColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/u);
@@ -8,6 +8,7 @@ const ToneSchema = z.strictObject({ background: ColorSchema, text: ColorSchema }
 
 /** The same fields as the manifest's settings. */
 const SettingsSchema = z.strictObject({
+  font: FontSchema.exactOptional(),
   colors: z.strictObject({
     background: ColorSchema.exactOptional(),
     surface: ColorSchema.exactOptional(),
@@ -34,9 +35,9 @@ export default defineCapability((host) =>
   return {
     tools: (run) =>
     {
-      const { colors } = SettingsSchema.parse(run.settings);
-      const key = JSON.stringify(colors);
-      const renderers = looks.get(key) ?? new RichReplyRenderers(colors);
+      const { colors, font } = SettingsSchema.parse(run.settings);
+      const key = JSON.stringify([font, colors]);
+      const renderers = looks.get(key) ?? new RichReplyRenderers(colors, font);
       looks.set(key, renderers);
       return createRichReplyTools({
         renderers,

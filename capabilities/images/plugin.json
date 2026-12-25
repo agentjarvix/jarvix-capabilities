@@ -9,6 +9,14 @@
       "settings": {
         "type": "object",
         "properties": {
+          "font": {
+            "type": "string",
+            "enum": [
+              "Inter",
+              "DM Sans"
+            ],
+            "description": "The application's font; left out, it is Inter."
+          },
           "colors": {
             "type": "object",
             "description": "The application's colors; a color left out keeps the neutral look.",

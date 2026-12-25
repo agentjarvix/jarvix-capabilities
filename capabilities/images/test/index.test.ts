@@ -16,6 +16,7 @@ import { expect, it, vi } from "vitest";
 import { z } from "zod";
 import manifest from "../plugin.json" with { type: "json" };
 import images from "../src/index.ts";
+import { FontSchema } from "../src/rich-reply-renderers.ts";
 
 const conversationId = "019b0000-0000-7000-8000-000000000002";
 const workId = "019b0000-0000-7000-8000-000000000003";
@@ -79,11 +80,14 @@ async function render(capability: RuntimeCapability, turn: CapabilityRun): Promi
   );
 }
 
-it("declares a valid manifest, with the colors as its settings", () =>
+it("declares a valid manifest, with the font and the colors as its settings", () =>
 {
   const parsed: CapabilityManifest = CapabilityManifestSchema.parse(manifest);
   expect(parsed.extensions[runtimeExtensionKey]).toMatchObject({ kind: "CORE", modelAliases: [] });
-  expect(Object.keys(manifest.extensions[runtimeExtensionKey].settings.properties)).toEqual(["colors"]);
+  expect(Object.keys(manifest.extensions[runtimeExtensionKey].settings.properties)).toEqual([
+    "font",
+    "colors",
+  ]);
 });
 
 it("renders in every kind of run, and stores the image for the run's owner", async () =>
@@ -121,6 +125,21 @@ it.each<CapabilityDataOwner>([{ workId }, { workId, personId }])(
     );
   },
 );
+
+it("draws with the font that the application chose, and with the neutral one without a choice", async () =>
+{
+  const store = vi.fn<CapabilityMediaStore["store"]>().mockResolvedValue({ mediaId: "media-1" });
+  const capability = images(z.custom<CapabilityHost>().parse({ media: { store } }));
+  for (const settings of [{}, { font: "Inter" }, { font: "DM Sans" }])
+  {
+    await render(capability, run("CONVERSATION", settings));
+  }
+  const [neutral, inter, chosen] = store.mock.calls.map(([png]) => Buffer.from(png).toString("base64"));
+  expect(inter).toBe(neutral);
+  expect(chosen).not.toBe(neutral);
+  expect(manifest.extensions[runtimeExtensionKey].settings.properties.font.enum).toEqual(FontSchema.options);
+  expect(() => capability.tools?.(run("CONVERSATION", { font: "Comic Sans" }))).toThrow("font");
+});
 
 it("refuses a color that is not one", () =>
 {
