@@ -1,6 +1,11 @@
 {
   "name": "@agentjarvix/capability-follow-up",
   "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
+    "directory": "capabilities/follow-up"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -29,11 +34,6 @@
   "peerDependencies": {
     "@agentjarvix/sdk": "0.1.0",
     "@mastra/core": "1.91.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
-    "directory": "capabilities/follow-up"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
