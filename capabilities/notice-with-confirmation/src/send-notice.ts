@@ -1,7 +1,7 @@
 import type { CapabilityParticipant, CapabilityRun } from "@jarvix/sdk/capability";
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
-import { keepNotice, namePlaceholder, type NoticeHost, noticeWork } from "./notice.ts";
+import { keepNotice, namePlaceholder, type NoticeHost, noticeWork, requesterPlaceholder } from "./notice.ts";
 
 /** The number sends 8 messages a minute at most, and the timers of other people wait while the sweep sends these. */
 const spacingMs = 8_000;
@@ -10,8 +10,14 @@ export const SendNoticeInputSchema = z.strictObject({
   text: z.string().trim().min(1).refine(
     (text) => text.includes(namePlaceholder),
     `The greeting needs ${namePlaceholder}`,
+  ).refine(
+    (text) => text.split(requesterPlaceholder).length === 2,
+    `The greeting must contain ${requesterPlaceholder} literally, exactly once, where the name of who asks goes; never write the name itself, code puts it in`,
+  ).refine(
+    (text) => !/[{}]/u.test(text.replaceAll(requesterPlaceholder, "").replaceAll(namePlaceholder, "")),
+    `The only marks in the text are ${namePlaceholder} and ${requesterPlaceholder}, written exactly so`,
   ).describe(
-    `The notice, the same for everyone, written from the request and asking for the confirmation. Put ${namePlaceholder} in the greeting, where each person's name goes.`,
+    `The notice, the same for everyone, written from the request and asking for the confirmation. Its greeting presents you: put ${namePlaceholder} where each person's name goes and ${requesterPlaceholder} literally, exactly once, where the name of who asks goes. Code puts both in.`,
   ),
   participantReferences: z.array(z.string().trim().min(1)).min(1).optional().describe(
     "Who receives it, by reference, such as P1. Without it, every participant who was not contacted yet.",

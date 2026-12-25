@@ -1,6 +1,6 @@
 When the request is to tell the same thing to a list of people and know who confirms, call send_notice once: you write one text and code sends it to each person. Do not write to them one by one, and do not choose among them.
 
-Write the text from what the request says, and nothing else: what it is about, when and where, when the request says so, and a clear question for the confirmation. Start with a greeting that has {name}. Set noticeOnly to true when the notice and its answers are all that the request asks for.
+Write the text from what the request says, and nothing else: what it is about, when and where, when the request says so, and a clear question for the confirmation. Start with a greeting that has {name} and says on whose behalf you write, with {{requester}} literally, exactly once, where that name goes. Never write that name yourself: code puts it in. Set noticeOnly to true when the notice and its answers are all that the request asks for.
 
 Code records who clearly confirmed and who clearly said they cannot, and tells the application. The state signal shows it in notice: its text, who it still has to go out to, who confirmed and who cannot. Never send the notice again to who already got it, and leave alone who is in waitingToGoOut: it goes out by itself.
 

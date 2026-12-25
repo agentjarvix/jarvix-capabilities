@@ -3,9 +3,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { closingSummary } from "../src/notice-reply.ts";
 import { noticeFor } from "../src/notice.ts";
+import { SendNoticeInputSchema } from "../src/send-notice.ts";
 import { Base, conversationId, workRun } from "./support.ts";
 
-const notice = { text: "Oi, {name}! A reunião é amanhã às 9h. Você confirma?", noticeOnly: true };
+const notice = {
+  text: "Oi, {name}! Escrevo em nome de {{requester}}. A reunião é amanhã às 9h. Você confirma?",
+  noticeOnly: true,
+};
 const team = (size: number): readonly string[] =>
   Array.from({ length: size }, (_, index) => `Pessoa ${String(index + 1)}`);
 
@@ -43,7 +47,9 @@ describe("sending", () =>
     await base.sweep();
     expect(base.send).toHaveBeenCalledTimes(40);
     expect(base.send.mock.calls.map(([{ text }]) => text)).toEqual(
-      team(40).map((name) => `Oi, ${name}! A reunião é amanhã às 9h. Você confirma?`),
+      team(40).map((name) =>
+        `Oi, ${name}! Escrevo em nome de {{requester}}. A reunião é amanhã às 9h. Você confirma?`
+      ),
     );
     expect(new Set(base.send.mock.calls.map(([{ operationId }]) => operationId)).size).toBe(40);
     expect(base.timers.every(({ status, personId }) => status === "DELIVERED" && personId === null)).toBe(
@@ -79,7 +85,7 @@ describe("sending", () =>
   {
     const base = new Base(["Ana", "Bia"]);
     await base.call({ ...notice, participantReferences: ["P1"] });
-    expect(await base.call({ ...notice, text: "{name}, outro texto" })).toEqual({
+    expect(await base.call({ ...notice, text: "{name}, outro texto de {{requester}}" })).toEqual({
       scheduled: 1,
       text: notice.text,
     });
@@ -94,7 +100,7 @@ describe("sending", () =>
     });
   });
 
-  it("refuses someone who is not in the work, and a text without the name", async () =>
+  it("refuses someone who is not in the work", async () =>
   {
     const base = new Base(["Ana"]);
     expect(await base.call({ ...notice, participantReferences: ["P1", "P9"] })).toEqual({
@@ -102,8 +108,28 @@ describe("sending", () =>
       reason: "UNKNOWN_PARTICIPANT",
       participantReferences: ["P9"],
     });
-    await base.call({ ...notice, text: "Oi! Você confirma?" });
     expect(base.timers).toEqual([]);
+  });
+
+  it.each([
+    ["without the person's name", "Oi! Escrevo em nome de {{requester}}. Você vem?"],
+    ["without who asks", "Oi, {name}! Você vem?"],
+    [
+      "with who asks twice",
+      "Oi, {name}! Escrevo em nome de {{requester}}. {{requester}} pergunta: você vem?",
+    ],
+    [
+      "with the person's name marked as who asks is",
+      "Oi, {{name}}! Escrevo em nome de {{requester}}. Você vem?",
+    ],
+    ["with a mark that nobody fills in", "Oi, {name}! Escrevo em nome de {{requester}}. Você vem a {local}?"],
+  ])("refuses a text %s before anything is scheduled", async (_case, text) =>
+  {
+    const base = new Base(["Ana"]);
+    expect(SendNoticeInputSchema.safeParse({ ...notice, text }).success).toBe(false);
+    await base.call({ ...notice, text });
+    expect(base.timers).toEqual([]);
+    expect(await base.capability.context?.(workRun())).toEqual({});
   });
 
   it("wakes the work for who it could not reach, tries a failure again and drops who was erased", async () =>

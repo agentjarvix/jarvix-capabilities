@@ -9,6 +9,8 @@ import { z } from "zod";
 
 /** Where each person's name goes in the text. */
 export const namePlaceholder = "{name}";
+/** Where the name of who asks goes. Envoy writes it when the notice goes out, and refuses a notice without it. */
+export const requesterPlaceholder = "{{requester}}";
 
 const noticeKey = "notice";
 
