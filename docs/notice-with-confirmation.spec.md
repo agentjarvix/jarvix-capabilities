@@ -19,8 +19,9 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 - Sends the same notice to a list of people and knows who confirmed and who is missing. The text
   is the same for everyone, with each person's name in the greeting.
 - Everyone on the list receives it, at the pace of the number. The limit of people contacted at
-  the same time, in [Coordination](coordination.spec.md), is for choosing among people and does
-  not apply here.
+  the same time, in
+  [Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md#talking-with-several-people),
+  is for choosing among people and does not apply here.
   - What goes beyond the number's limit for the day goes out on the next one, and the
     application is told who has not received it yet.
   - A notice may use the whole limit of the day, and no part of it is kept for answers. On such a

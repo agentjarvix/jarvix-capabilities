@@ -13,10 +13,9 @@ Each capability is a package with its own Specification. What all of them have i
 | --- | --- |
 | [Follow-up](docs/follow-up.spec.md) | Insisting when the person does not answer, and noticing what needs attention. |
 | [Delegated Conversations](docs/delegated-conversations.spec.md) | Telling, asking or settling something with another person, at someone's request. |
-| [Coordination](docs/coordination.spec.md) | Talking with several people for one objective. |
 | [Notice with Confirmation](docs/notice-with-confirmation.spec.md) | The same notice to a list of people, and who confirmed. |
 | [Interview](docs/interview.spec.md) | Talking to gather the information that was asked for. |
-| [Negotiation](docs/negotiation.spec.md) | How far the Runtime may go with the other side. |
+| [Negotiation](docs/negotiation.spec.md) | Closing something with the other side without asking again, within the limits. |
 | [Media Reading](docs/media-reading.spec.md) | Audio, photos and PDFs that people send. |
 | [Images](docs/images.spec.md) | Answering with a ready image, such as a table or a chart. |
 | [Human Handover](docs/human-handover.spec.md) | Passing the conversation to someone of the team. |
