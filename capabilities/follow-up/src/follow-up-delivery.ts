@@ -73,7 +73,10 @@ function deliver(
   );
 }
 
-/** What a timer that insists does: a round of a notice wakes the work only while someone in it did not answer. */
+/**
+ * What a timer that insists does: a round of a notice wakes the work only while someone in it did not answer. Notice
+ * has the same rule in isMissing, and each package tests the same cases.
+ */
 async function insistence(
   { participants }: Pick<FollowUpHost, "participants">,
   timer: DueTimer,

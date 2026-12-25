@@ -1,5 +1,6 @@
 import {
   CapabilityManifestSchema,
+  type CapabilityParticipant,
   type CapabilityRun,
   runtimeExtensionKey,
 } from "@agentjarvix/sdk/capability";
@@ -340,24 +341,35 @@ describe("insisting", () =>
     expect(pending()).toMatchObject([{ dueAt: "2026-12-02T13:00:00.000Z" }]);
   });
 
-  it("wakes the work for a round of a notice only while someone in it did not answer", async () =>
+  it.each<[boolean, Partial<CapabilityParticipant>]>([
+    // The same cases as in the test of Notice: both have the same rule of who is still missing.
+    [true, { status: "CONTACTED" }],
+    [true, { status: "REPLIED" }],
+    [false, { status: "REPLIED", answer: "CONFIRMED" }],
+    [false, { status: "REPLIED", answer: "CANNOT" }],
+    [false, { status: "REPLIED", outcome: "REFUSED" }],
+    [false, { status: "REPLIED", outcome: "WRONG_NUMBER" }],
+    [false, { status: "REPLIED", outcome: "CLOSED" }],
+    [false, { status: "RELEASED" }],
+    [false, { status: "UNREACHABLE" }],
+    [false, { status: "WAITING" }],
+  ])("wakes the work for a round of a notice: %s with a person %j", async (missing, change) =>
   {
     const base = new Base();
     await base.capability.beforeSend?.({ ...send(0), notice: true }, paced);
-    const person = { participantId, personId, reference: "P1", name: "Ana", outcome: null, answer: null };
-    const round = async () =>
-      (await base.capability.deliverTimers?.(base.timers, paced, new AbortController().signal))
-        ?.map(({ delivery }) => delivery);
-    const dropped = [{ kind: "DROPPED", reason: "NOT_RELEVANT" }];
-    base.people = [
-      { ...person, status: "REPLIED", answer: "CONFIRMED" },
-      { ...person, status: "REPLIED", outcome: "WRONG_NUMBER" },
-      { ...person, status: "UNREACHABLE" },
-      { ...person, status: "WAITING" },
-    ];
-    expect(await round()).toEqual(dropped);
-    base.people = [...base.people, { ...person, status: "CONTACTED" }];
-    expect(await round()).toEqual([{ kind: "WAKE_WORK" }]);
+    base.people = [{
+      participantId,
+      personId,
+      reference: "P1",
+      name: "Ana",
+      status: "CONTACTED",
+      outcome: null,
+      answer: null,
+      ...change,
+    }];
+    const results = await base.capability.deliverTimers?.(base.timers, paced, new AbortController().signal);
+    expect(results?.map(({ delivery }) => delivery))
+      .toEqual([missing ? { kind: "WAKE_WORK" } : { kind: "DROPPED", reason: "NOT_RELEVANT" }]);
   });
 
   it("schedules nothing without a pace", async () =>

@@ -83,10 +83,13 @@ function groupOf(
   return timerPending ? "waitingToGoOut" : "notReached";
 }
 
-/** They got the notice and still did not say whether they confirm, so the work may insist with them. */
+/**
+ * They got the notice and still did not say whether they confirm, so the work may insist with them; not with who no
+ * longer takes part. Follow-up's round of a notice has the same rule, and each package tests the same cases.
+ */
 export function isMissing(person: CapabilityParticipant): boolean
 {
-  return groupOf(person, false) === "missing";
+  return person.status !== "RELEASED" && groupOf(person, false) === "missing";
 }
 
 /**

@@ -1,4 +1,8 @@
-import { CapabilityManifestSchema, runtimeExtensionKey } from "@agentjarvix/sdk/capability";
+import {
+  CapabilityManifestSchema,
+  type CapabilityParticipant,
+  runtimeExtensionKey,
+} from "@agentjarvix/sdk/capability";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { InsistMissingInputSchema } from "../src/insist-missing.ts";
@@ -185,6 +189,27 @@ describe("insisting", () =>
     await base.sweep();
     expect(base.send.mock.calls.map(([sending]) => sending.text))
       .toEqual(team(40).map((name) => `${name}, consegue me dizer se você vem?`));
+  });
+
+  it.each<[boolean, Partial<CapabilityParticipant>]>([
+    // The same cases as in the test of Follow-up: both have the same rule of who is still missing.
+    [true, { status: "CONTACTED" }],
+    [true, { status: "REPLIED" }],
+    [false, { status: "REPLIED", answer: "CONFIRMED" }],
+    [false, { status: "REPLIED", answer: "CANNOT" }],
+    [false, { status: "REPLIED", outcome: "REFUSED" }],
+    [false, { status: "REPLIED", outcome: "WRONG_NUMBER" }],
+    [false, { status: "REPLIED", outcome: "CLOSED" }],
+    [false, { status: "RELEASED" }],
+    [false, { status: "UNREACHABLE" }],
+    [false, { status: "WAITING" }],
+  ])("insists: %s with a person %j", async (missing, change) =>
+  {
+    const base = await sent(1);
+    base.change("person-1", change);
+    expect(await insist(base)).toEqual(
+      missing ? { scheduled: 1 } : { scheduled: 0, reason: "NOTHING_TO_SEND" },
+    );
   });
 
   it("insists with no one who answered or was not reached", async () =>
