@@ -16,12 +16,15 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 
 ## Decided
 
+- It works only when the application enables it, and always by the application's rule: when a
+  conversation is passed, to whom, who comes next and who may return it. Runtime makes up none
+  of it. Without someone to answer, no conversation is passed.
 - When the person asks for someone, or Runtime sees that it will not solve the matter, it passes
-  the conversation to someone of the team with a summary and stays quiet until it is returned.
-  Each tenant turns it on or not and says who answers.
-- The summary goes to the first person of the team that the tenant named, in a message from
-  Runtime. It goes to the next one only when the first cannot be reached, as when Runtime
-  [asks the team](../../jarvix-runtime/docs/base/conversation.spec.md#when-it-does-not-know).
+  the conversation to whom the application's rule says, with a summary, and stays quiet until it
+  is returned. The rule may ask for less, such as only complaints, or for more.
+- That person gets the summary in a message from Runtime. When the application only lists the
+  people, Runtime follows the order of the list and goes to the next one only when the one before
+  cannot be reached.
 - The application is told too, so that it may show on its screen that the conversation is with
   the team.
 - The conversation is returned as when the team writes by hand, as
