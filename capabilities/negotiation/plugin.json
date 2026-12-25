@@ -1,0 +1,27 @@
+{
+  "name": "negotiation",
+  "version": "0.1.0",
+  "description": "Closes something with the other side without asking again, within the limits.",
+  "extensions": {
+    "com.agentjarvix": {
+      "kind": "CORE",
+      "entry": "./dist/index.js",
+      "closesWithinLimits": true,
+      "settings": {
+        "type": "object",
+        "properties": {
+          "limits": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "How far the Runtime may go, in plain words, such as \"up to R$ 3,000 in total, materials included, January 5 to 10\". Without it, only what the person wrote in the chat lets it close."
+          }
+        },
+        "additionalProperties": false
+      },
+      "runs": {
+        "work": ["WORK"]
+      }
+    }
+  }
+}
