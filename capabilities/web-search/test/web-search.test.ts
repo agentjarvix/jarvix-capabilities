@@ -19,7 +19,9 @@ it("reserves before each attempt and stops at the cap without network", async ()
   const fetchRequest = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ results: [] }));
   const connector = new WebSearch(quota, new TavilySearch("key", fetchRequest), 1);
   await expect(connector.search("query", 1000)).resolves.toEqual([]);
-  await expect(connector.search("query", 1000)).rejects.toBeInstanceOf(WebSearchQuotaExhausted);
+  await expect(connector.search("query", 1000)).rejects.toThrow(
+    "The web search quota is exhausted until the next month. Do not search the web again; continue by other means.",
+  );
   expect(fetchRequest).toHaveBeenCalledOnce();
 });
 

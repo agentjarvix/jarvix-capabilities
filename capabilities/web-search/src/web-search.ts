@@ -2,11 +2,14 @@ import type { TavilyQuota } from "@agentjarvix/sdk/capability";
 import { type PageLimits, type PageReadResult, readPublicPage } from "./public-page-reader.ts";
 import { type TavilySearch, TavilySearchError, type TavilySearchResult } from "./tavily-search.ts";
 
+/** What the model reads when the month's searches are over. */
 export class WebSearchQuotaExhausted extends Error
 {
   constructor()
   {
-    super("Web search quota exhausted");
+    super(
+      "The web search quota is exhausted until the next month. Do not search the web again; continue by other means.",
+    );
     this.name = "WebSearchQuotaExhausted";
   }
 }
