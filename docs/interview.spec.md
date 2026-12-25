@@ -1,7 +1,7 @@
 ---
 id: 586cdb82-1354-4660-8851-7d1aca020ed3
 title: Interview
-status: ready
+status: in_progress
 ---
 # Interview
 
