@@ -1,7 +1,6 @@
 {
   "name": "@agentjarvix/capability-interview",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "exports": {
     "./plugin.json": "./plugin.json"
@@ -16,5 +15,13 @@
   "devDependencies": {
     "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-e597a72.tgz",
     "@mastra/core": "1.91.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
+    "directory": "capabilities/interview"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   }
 }

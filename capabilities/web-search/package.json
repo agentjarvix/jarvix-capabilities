@@ -1,7 +1,6 @@
 {
   "name": "@agentjarvix/capability-web-search",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "exports": {
     ".": {
@@ -33,5 +32,13 @@
     "@agentjarvix/sdk": "0.1.0",
     "@ai-sdk/provider": "4.0.39",
     "@mastra/core": "1.91.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
+    "directory": "capabilities/web-search"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   }
 }
