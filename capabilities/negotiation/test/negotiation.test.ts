@@ -4,6 +4,7 @@ import {
   runtimeExtensionKey,
 } from "@agentjarvix/sdk/capability";
 import { RequestContext } from "@mastra/core/request-context";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import negotiation from "../src/index.ts";
@@ -53,6 +54,24 @@ describe("the negotiation package", () =>
     expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(runtime.runs));
     expect(capability).not.toHaveProperty("tools");
   });
+
+  it.each([
+    [true, {}],
+    [true, { limits }],
+    [true, { limits: "a".repeat(4_000) }],
+    [false, { limits: "a".repeat(4_001) }],
+    [false, { limits: "" }],
+    [false, { limits: " \n" }],
+    [false, { limit: limits }],
+  ])(
+    "refuses in its manifest what its runs could not read: accepted %s, case %#",
+    async (accepted, settings) =>
+    {
+      expect(new Ajv2020().validate(runtime.settings ?? false, settings)).toBe(accepted);
+      const context = async () => await capability.context?.(run({ settings }));
+      await (accepted ? expect(context()).resolves.toEqual(settings) : expect(context()).rejects.toThrow());
+    },
+  );
 
   it("never lets the other side know of the limits", () =>
   {

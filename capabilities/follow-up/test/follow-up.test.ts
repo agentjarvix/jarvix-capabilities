@@ -4,6 +4,7 @@ import {
   type CapabilityRun,
   runtimeExtensionKey,
 } from "@agentjarvix/sdk/capability";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -32,6 +33,16 @@ function runtimeManifest()
     JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8")),
   ).extensions[runtimeExtensionKey];
 }
+
+it.each([
+  [true, {}],
+  [true, { intervalMinutes: 30, maximumAttempts: 2, unrequestedDailyLimit: 0 }],
+  [false, { intervalMinutes: 0 }],
+  [false, { intervalMinute: 30 }],
+])("its manifest accepts the settings: %s for %j", (accepted, settings) =>
+{
+  expect(new Ajv2020().validate(runtimeManifest().settings ?? false, settings)).toBe(accepted);
+});
 
 it("stays out of a work that a capability opened, such as a message to someone: it is never insisted on", () =>
 {

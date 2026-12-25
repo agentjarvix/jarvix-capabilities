@@ -26,7 +26,8 @@
             "default": 2,
             "description": "How many messages that nobody asked for a person or a group may get in a day."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "runs": {
         "conversation": ["CONVERSATION"],

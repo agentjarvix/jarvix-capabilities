@@ -1,4 +1,5 @@
 import { CapabilityManifestSchema, runtimeExtensionKey } from "@agentjarvix/sdk/capability";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Base, conversationRun } from "./support.ts";
@@ -22,6 +23,25 @@ describe("the package", () =>
     expect(runtime.wakes).toEqual([{ on: "MESSAGE", scope: "ANY" }]);
     expect(runtime.modelAliases).toEqual([]);
   });
+
+  it.each([
+    [true, {}],
+    [true, { answerers, teamMayReturn: true, validOutsideHours: true }],
+    [false, { answerers: [{ id: "carla-12" }] }],
+    [false, { answerers: [{ externalPersonId: " " }] }],
+    [false, { answerers: [{ externalPersonId: "a".repeat(201) }] }],
+    [false, { answerers: [{ personId: "carla-12" }] }],
+    [false, { answerers: [{ ...carla, ...duda }] }],
+    [false, { answerer: [carla] }],
+  ])(
+    "refuses in its manifest what its turns could not read: accepted %s, case %#",
+    async (accepted, settings) =>
+    {
+      expect(new Ajv2020().validate(runtime.settings ?? false, settings)).toBe(accepted);
+      const tools = new Base().tools(conversationRun({ settings }));
+      await (accepted ? expect(tools).resolves.toBeDefined() : expect(tools).rejects.toThrow());
+    },
+  );
 });
 
 describe("hand_over", () =>

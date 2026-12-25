@@ -16,13 +16,20 @@
               "oneOf": [
                 {
                   "type": "object",
-                  "properties": { "externalPersonId": { "type": "string" } },
+                  "properties": {
+                    "externalPersonId": { "type": "string", "maxLength": 200, "pattern": "\\S" }
+                  },
                   "required": ["externalPersonId"],
                   "additionalProperties": false
                 },
                 {
                   "type": "object",
-                  "properties": { "personId": { "type": "string" } },
+                  "properties": {
+                    "personId": {
+                      "type": "string",
+                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                    }
+                  },
                   "required": ["personId"],
                   "additionalProperties": false
                 }

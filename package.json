@@ -13,6 +13,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
+    "ajv": "8.20.0",
     "dprint": "0.67.2",
     "eslint": "10.17.0",
     "eslint-import-resolver-typescript": "4.4.6",
