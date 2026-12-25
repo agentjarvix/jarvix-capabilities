@@ -25,12 +25,25 @@ afterAll(() =>
   vi.useRealTimers();
 });
 
+function runtimeManifest()
+{
+  return CapabilityManifestSchema.parse(
+    JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8")),
+  ).extensions[runtimeExtensionKey];
+}
+
 it("stays out of a work that a capability opened, such as a message to someone: it is never insisted on", () =>
 {
-  const manifest = CapabilityManifestSchema.parse(
-    JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8")),
-  );
-  expect(manifest.extensions[runtimeExtensionKey].joinsOpenedWork).toBe(false);
+  expect(runtimeManifest().joinsOpenedWork).toBe(false);
+});
+
+it("opens a work for each fact that the application sends", async () =>
+{
+  const { capability } = new Base();
+  const fact = { requestId: "request-1", fact: "Ana has not come for ten days", people: [] };
+  expect(await capability.onFact?.(fact, conversationRun({ kind: "COMPOSITION" })))
+    .toEqual({ action: "START_WORK", goal: "Follow up: Ana has not come for ten days" });
+  expect(runtimeManifest().wakes).toContainEqual({ on: "APPLICATION_FACT" });
 });
 
 const commitment = { dueAt: "2026-12-02T09:00:00-03:00", context: "Tell whether the plumber answered" };

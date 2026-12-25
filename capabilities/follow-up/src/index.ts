@@ -21,5 +21,7 @@ export default defineCapability(({ timers, data, delivery }) => ({
   context: (run) => followUpContext(timers, data, run),
   beforeWait: (run) => idleCheckGuard(timers, run),
   beforeSend: (send, run) => insist(timers, send, run),
+  // The application only sends what deserves attention, and its own instructions say what to do about it.
+  onFact: ({ fact }) => Promise.resolve({ action: "START_WORK", goal: `Follow up: ${fact}` }),
   deliverTimers: (due, run, signal) => deliverFollowUps(timers, delivery, due, run, signal),
 }));

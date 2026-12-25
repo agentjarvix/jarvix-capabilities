@@ -40,6 +40,9 @@
         },
         {
           "on": "TIMER"
+        },
+        {
+          "on": "APPLICATION_FACT"
         }
       ]
     }
