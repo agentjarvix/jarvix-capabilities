@@ -59,25 +59,67 @@ export function noticeFor(text: string, name: string | null): string
   return text.replace(/^\{name\}[,!:]?\s*/u, "").replaceAll(/\s*\{name\}/gu, "").trim();
 }
 
+/** Who the notice is for, each person in one group. */
+export interface NoticeGroups
+{
+  readonly waitingToGoOut: readonly CapabilityParticipant[];
+  readonly confirmed: readonly CapabilityParticipant[];
+  readonly cannot: readonly CapabilityParticipant[];
+  /** They got the notice and neither confirmed nor said that they cannot. */
+  readonly missing: readonly CapabilityParticipant[];
+  /** The notice could not go out to them, or whoever answers says that it is not their number. */
+  readonly notReached: readonly CapabilityParticipant[];
+}
+
+function groupOf(
+  { answer, outcome, status }: CapabilityParticipant,
+  timerPending: boolean,
+): keyof NoticeGroups
+{
+  if (outcome === "WRONG_NUMBER" || outcome === "CLOSED" || status === "UNREACHABLE") return "notReached";
+  if (answer === "CONFIRMED") return "confirmed";
+  if (answer === "CANNOT" || outcome === "REFUSED") return "cannot";
+  if (status !== "WAITING") return "missing";
+  return timerPending ? "waitingToGoOut" : "notReached";
+}
+
 /**
- * The participants the notice still has to go out to. The timer of one that just went out stays pending until the sweep
- * saves it, so whoever was already contacted is not waiting.
+ * Everyone the notice was scheduled for: another participant of the work is in no group. The timer of one that just
+ * went out stays pending until the sweep saves it, so whoever was already contacted is not waiting.
  */
-export async function waitingToGoOut(
+export async function noticeGroups(
   { timers }: Pick<NoticeHost, "timers">,
   people: readonly CapabilityParticipant[],
   workId: string,
   requestContext: RequestContext,
-): Promise<readonly CapabilityParticipant[]>
+): Promise<NoticeGroups>
 {
-  const pending = new Set(
-    (await timers.list(workId, requestContext)).filter(({ status }) => status === "PENDING")
-      .map(({ sourceId }) => sourceId),
+  const pending = new Map(
+    (await timers.list(workId, requestContext)).map((
+      { sourceId, status },
+    ) => [sourceId, status === "PENDING"]),
   );
-  return people.filter(({ participantId, status }) => status === "WAITING" && pending.has(participantId));
+  const inGroup = (group: keyof NoticeGroups): readonly CapabilityParticipant[] =>
+    people.filter((person) =>
+    {
+      const timerPending = pending.get(person.participantId);
+      return timerPending !== undefined && groupOf(person, timerPending) === group;
+    });
+  return {
+    waitingToGoOut: inGroup("waitingToGoOut"),
+    confirmed: inGroup("confirmed"),
+    cannot: inGroup("cannot"),
+    missing: inGroup("missing"),
+    notReached: inGroup("notReached"),
+  };
 }
 
-/** The notice as the work's model sees it: what was sent, to whom it still has to go out and what each one answered. */
+function references(people: readonly CapabilityParticipant[]): readonly string[]
+{
+  return people.map(({ reference }) => reference);
+}
+
+/** The notice as the work's model sees it: what was sent, and each person in the group they are in now. */
 export async function noticeContext(host: NoticeHost, run: CapabilityRun): Promise<JsonObject>
 {
   const workId = noticeWork(run);
@@ -85,13 +127,15 @@ export async function noticeContext(host: NoticeHost, run: CapabilityRun): Promi
   const notice = await readNotice(host, workId, run.requestContext);
   if (notice === null) return {};
   const people = await host.participants.list(workId, run.requestContext);
-  const waiting = await waitingToGoOut(host, people, workId, run.requestContext);
+  const groups = await noticeGroups(host, people, workId, run.requestContext);
   return {
     notice: {
       text: notice.text,
-      waitingToGoOut: waiting.map(({ reference }) => reference),
-      confirmed: people.filter(({ answer }) => answer === "CONFIRMED").map(({ reference }) => reference),
-      cannot: people.filter(({ answer }) => answer === "CANNOT").map(({ reference }) => reference),
+      waitingToGoOut: references(groups.waitingToGoOut),
+      confirmed: references(groups.confirmed),
+      cannot: references(groups.cannot),
+      missing: references(groups.missing),
+      notReached: references(groups.notReached),
     },
   };
 }

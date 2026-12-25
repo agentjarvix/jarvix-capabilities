@@ -170,16 +170,21 @@ describe("reading the answers", () =>
     await base.sweep();
     return base;
   }
-  const closes = { action: "CLOSE_WORK", summary: "Todas as pessoas que receberam o aviso responderam." };
-
   it("records a clear answer, and the work ends by itself when it is all there is to do", async () =>
   {
-    const base = await sent(["Ana", "Bia"]);
-    base.decide.mockReturnValueOnce("CONFIRMED").mockReturnValueOnce("CANNOT");
-    expect(await base.reply("person-1", "Confirmo!"))
-      .toEqual({ action: "ANSWERED", answer: "CONFIRMED", whenEveryoneAnswered: closes });
-    expect(await base.reply("person-2", "Não consigo"))
-      .toEqual({ action: "ANSWERED", answer: "CANNOT", whenEveryoneAnswered: closes });
+    const base = await sent(["Ana", "Bia", "Caio", "Davi"]);
+    base.change("person-1", { answer: "CONFIRMED" });
+    base.change("person-3", { outcome: "WRONG_NUMBER" });
+    base.change("person-4", { answer: "CONFIRMED" });
+    base.decide.mockReturnValue("CANNOT");
+    expect(await base.reply("person-2", "Não consigo")).toEqual({
+      action: "ANSWERED",
+      answer: "CANNOT",
+      whenEveryoneAnswered: {
+        action: "CLOSE_WORK",
+        summary: "Confirmaram: Ana, Davi.\nNão podem: Bia.\nNão foi possível alcançar: Caio.",
+      },
+    });
   });
 
   it("wakes the work at the last answer when the request asks for something else", async () =>
@@ -208,7 +213,9 @@ describe("reading the answers", () =>
     base.change("person-2", { status: "REPLIED" });
     base.decide.mockReturnValue("CONFIRMED");
     expect(base.timers.every(({ status }) => status === "PENDING")).toBe(true);
-    expect(await base.reply("person-2", "Sim")).toMatchObject({ whenEveryoneAnswered: closes });
+    expect(await base.reply("person-2", "Sim")).toMatchObject({
+      whenEveryoneAnswered: { action: "CLOSE_WORK" },
+    });
   });
 
   it.each(["OTHER", "REFUSAL"] as const)("leaves to the work what the model read as %s", async (picked) =>
@@ -226,20 +233,35 @@ describe("reading the answers", () =>
     expect(base.decide).not.toHaveBeenCalled();
   });
 
-  it("shows the work who confirmed and who cannot", async () =>
+  it("shows the work each person of the list in one group", async () =>
   {
-    const base = await sent(["Ana", "Bia", "Caio"]);
-    base.change("person-1", { answer: "CONFIRMED" });
-    base.change("person-2", { answer: "CANNOT" });
+    const base = new Base(["Ana", "Bia", "Caio", "Davi", "Eva", "Fábio", "Gil"]);
+    // The last one takes part in the work, and the notice is not for them.
+    await base.call({ ...notice, participantReferences: ["P1", "P2", "P3", "P4", "P5", "P6"] });
+    base.change("person-1", { status: "REPLIED", answer: "CONFIRMED" });
+    base.change("person-2", { status: "REPLIED", answer: "CANNOT" });
+    base.change("person-3", { status: "REPLIED" });
+    base.change("person-4", { status: "REPLIED", outcome: "WRONG_NUMBER" });
+    base.change("person-5", { status: "UNREACHABLE" });
     expect(await base.capability.context?.(workRun())).toEqual({
-      notice: { text: notice.text, waitingToGoOut: [], confirmed: ["P1"], cannot: ["P2"] },
+      notice: {
+        text: notice.text,
+        waitingToGoOut: ["P6"],
+        confirmed: ["P1"],
+        cannot: ["P2"],
+        missing: ["P3"],
+        notReached: ["P4", "P5"],
+      },
     });
     expect(await new Base(["Ana"]).capability.context?.(workRun())).toEqual({});
   });
 
   it("writes the end in the language of the work, or in English", () =>
   {
-    expect(closingSummary("es-MX")).toMatch(/^Todas las personas/u);
-    expect(closingSummary("fr")).toMatch(/^Everyone/u);
+    const [person] = new Base([null]).people;
+    if (person === undefined) throw new Error("The work has one person");
+    const groups = { waitingToGoOut: [], confirmed: [], cannot: [], missing: [person], notReached: [] };
+    expect(closingSummary(groups, "es-MX")).toBe("No respondieron: alguien sin nombre.");
+    expect(closingSummary(groups, "fr")).toBe("Did not answer: someone without a name.");
   });
 });
