@@ -31,6 +31,9 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
   other side for the final one.
 - When the offer goes beyond the limits, when there is a doubt, or when the small model fails,
   Runtime asks whoever decides and returns with the answer.
+  - The limits that the application wrote are its OK. So, when the request also names who gives
+    the OK, that person is asked only in these cases, and not about an offer that fits.
+  - An application that wants every offer approved gives no limits, or leaves this off.
 - When the person chooses an offer that they saw, that is the OK, and nothing else is checked.
 - When it is off, Runtime still talks and asks for prices. It shows the exact offer and closes
   only after the OK, even when the person or the request had already allowed it.
