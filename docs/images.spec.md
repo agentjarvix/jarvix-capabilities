@@ -93,6 +93,9 @@ Jarvix uses it. The project owns its own design, releases and documentation.
 - A reply with Rich Replies always goes with a short text that carries the main point, such as
   "3 pendências hoje; a mais urgente é a conta de luz". In WhatsApp that text can
   be searched and quoted, and the information still arrives if the image does not.
+- The look of the images is the application's: its colors and its font, given in the settings
+  of this capability. The brand described below is the one of Jarvix Assistant, which gives it
+  like any other application. Without a choice, the images have a neutral look.
 - Jarvix's images use its brand theme, with the colors marketing defines. Jarvix's
   use goes live only once that theme exists, never with the library's default theme.
   The brand gives the background, text, accent and the DM Sans font; status tones

@@ -30,6 +30,13 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 - Noticing that something needs attention, such as a student who stopped coming, is a
   capability, close to the current Jarvix's Follow-up. It is not a fixed duty of the
   application or of Runtime.
+  - What deserves attention is the application's rule. The application may tell it as a fact, such
+    as "Ana has not come for ten days", and this capability, when it is on, opens the work for it,
+    as [Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md#who-asks-and-for-what)
+    says.
+- Offering to remind someone of a date that they mentioned, and repeating a reminder until they
+  confirm, belong to whoever uses [Reminders](../../jarvix-services/docs/reminders.spec.md), such
+  as Jarvix Assistant, which has both in its instructions.
 
 ## What the current Jarvix does
 

@@ -18,7 +18,8 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 
 - Looks something up on the internet during a conversation. It has its own monthly limit, apart
   from the one of the providers service. When both use the same account of the search provider,
-  the two together stay within its free usage.
+  who installs them divides its free usage between the two limits, so that together they stay
+  within it.
 
 ## What the current Jarvix does
 
