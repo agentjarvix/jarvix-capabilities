@@ -1,6 +1,7 @@
 import type {
   CapabilityDelivery,
   CapabilityHost,
+  CapabilityParticipant,
   CapabilityRun,
   CapabilityTimer,
   CapabilityTimerRequest,
@@ -23,6 +24,7 @@ export class Base
   readonly timers: CapabilityTimer[] = [];
   readonly stored = new Map<string, string>();
   readonly unrequested: string[] = [];
+  people: CapabilityParticipant[] = [];
   readonly deliver = vi.fn<CapabilityDelivery["deliver"]>();
   readonly capability: RuntimeCapability;
 
@@ -36,8 +38,9 @@ export class Base
       name: "follow-up",
       models: unused,
       classifier: unused,
-      participants: { list: unused, replies: unused, sendNotice: unused },
+      participants: { list: () => Promise.resolve(this.people), replies: unused, sendNotice: unused },
       workersAi: unused,
+      recipients: { find: unused, openWork: unused, addParticipant: unused },
       tavilyQuota: { reserve: unused, exhaust: unused },
       media: { store: unused },
       environment: {},
@@ -130,6 +133,7 @@ export function conversationRun(change: Partial<CapabilityRun> = {}): Capability
     personId,
     owner: { conversationId },
     workCapability: null,
+    wakeId: null,
     locale: "pt-BR",
     timeZone: "America/Sao_Paulo",
     timerBinding: { personId, ownerGroupId: null, conversationId: null, work: null, operationId: "turn" },

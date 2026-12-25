@@ -56,6 +56,7 @@ export class Base
       models: unused,
       classifier: () => Promise.resolve(this.classifier()),
       workersAi: unused,
+      recipients: { find: unused, openWork: unused, addParticipant: unused },
       tavilyQuota: { reserve: unused, exhaust: unused },
       media: { store: unused },
       environment: {},
@@ -143,12 +144,12 @@ export class Base
     return results;
   }
 
-  async call(input: JsonObject, run: CapabilityRun = workRun()): Promise<unknown>
+  async call(input: JsonObject, run: CapabilityRun = workRun(), name = "send_notice"): Promise<unknown>
   {
-    const tool = (await this.capability.tools?.(run))?.["send_notice"];
+    const tool = (await this.capability.tools?.(run))?.[name];
     if (tool === undefined || !("execute" in tool) || tool.execute === undefined)
     {
-      throw new Error("No tool send_notice");
+      throw new Error(`No tool ${name}`);
     }
     return await tool.execute(input, { requestContext: run.requestContext, observe: noopObserve });
   }
@@ -174,6 +175,7 @@ export function workRun(change: Partial<CapabilityRun> = {}): CapabilityRun
     personId: null,
     owner: { workId },
     workCapability: null,
+    wakeId: "wake-1",
     locale: "pt-BR",
     timeZone: "America/Sao_Paulo",
     // A request that an application made on nobody's behalf.

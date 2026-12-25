@@ -1,7 +1,7 @@
 import type {
   CapabilityDelivery,
+  CapabilityHost,
   CapabilityRun,
-  CapabilityTimers,
   DueTimer,
   TimerDelivery,
   TimerResult,
@@ -73,22 +73,58 @@ function deliver(
   );
 }
 
+/** What a timer that insists does: a round of a notice wakes the work only while someone in it did not answer. */
+async function insistence(
+  { participants }: Pick<FollowUpHost, "participants">,
+  timer: DueTimer,
+  { requestContext }: CapabilityRun,
+): Promise<TimerDelivery>
+{
+  const { workId } = timer;
+  if (sourceOf(timer) === "INSISTENCE" || workId === null) return { kind: "WAKE_WORK" };
+  try
+  {
+    const people = await participants.list(workId, requestContext);
+    return people.some(({ answer, outcome, status }) =>
+        answer === null && outcome === null && (status === "CONTACTED" || status === "REPLIED")
+      )
+      ? { kind: "WAKE_WORK" }
+      : { kind: "DROPPED", reason: "NOT_RELEVANT" };
+  }
+  catch
+  {
+    return { kind: "RETRY" };
+  }
+}
+
+function insists(timer: DueTimer): boolean
+{
+  const source = sourceOf(timer);
+  return source === "INSISTENCE" || source === "NOTICE_ROUND";
+}
+
+type FollowUpHost = Pick<CapabilityHost, "delivery" | "participants" | "timers">;
+
 /**
  * What becomes of the due Follow-ups of one audience: the daily limit decides the whole set, then each one is
  * delivered on its own, so one that fails does not stop the others. Insisting wakes the work instead.
  */
 export async function deliverFollowUps(
-  timers: CapabilityTimers,
-  delivery: CapabilityDelivery,
+  host: FollowUpHost,
   due: readonly DueTimer[],
   run: CapabilityRun,
   signal: AbortSignal,
   now: Date = new Date(),
 ): Promise<readonly TimerResult[]>
 {
-  const results: TimerResult[] = due.filter((timer) => sourceOf(timer) === "INSISTENCE")
-    .map(({ timerId }) => ({ timerId, delivery: { kind: "WAKE_WORK" } }));
-  const followUps = due.filter((timer) => sourceOf(timer) !== "INSISTENCE");
+  const { delivery, timers } = host;
+  const results: TimerResult[] = await Promise.all(
+    due.filter(insists).map(async (timer) => ({
+      timerId: timer.timerId,
+      delivery: await insistence(host, timer, run),
+    })),
+  );
+  const followUps = due.filter((timer) => !insists(timer));
   const first = followUps[0];
   if (first === undefined) return results;
   const { unrequestedDailyLimit } = FollowUpSettingsSchema.parse(run.settings);

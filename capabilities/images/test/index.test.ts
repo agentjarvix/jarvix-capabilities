@@ -34,6 +34,7 @@ function run(kind: CapabilityRun["kind"], settings: JsonObject = {}): Capability
     tenantId: "019b0000-0000-7000-8000-000000000001",
     owner: { conversationId },
     workCapability: null,
+    wakeId: null,
     locale: "pt-BR",
     timeZone: "America/Sao_Paulo",
     timerBinding: null,

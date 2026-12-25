@@ -313,6 +313,53 @@ describe("insisting", () =>
     expect(base.deliver).not.toHaveBeenCalled();
   });
 
+  it("keeps one timer for the whole notice, due a pace after its last message, also one held a day", async () =>
+  {
+    const base = new Base();
+    const notice = (index: number) => ({
+      ...send(0, `notice:${String(index)}`),
+      participantId: `person-${String(index)}`,
+      notice: true,
+    });
+    const pending = () => base.timers.filter(({ status }) => status === "PENDING");
+    for (let index = 0; index < 40; index += 1)
+    {
+      vi.setSystemTime(new Date(Date.parse("2026-12-01T12:00:00Z") + index * 8_000));
+      expect(await base.capability.beforeSend?.(notice(index), paced)).toBeNull();
+      expect(pending()).toHaveLength(1);
+    }
+    expect(pending()).toMatchObject([
+      { dueAt: "2026-12-01T13:05:12.000Z", workId: caseId, sourceId: null, personId: null, cancelOn: [] },
+    ]);
+    const [first] = pending();
+    if (first === undefined) throw new Error("The round has a timer");
+    base.end(first.timerId, "DELIVERED");
+    // The number's limit held the last one, which goes out the next day under the same operation.
+    vi.setSystemTime(new Date("2026-12-02T12:00:00Z"));
+    await base.capability.beforeSend?.(notice(39), paced);
+    expect(pending()).toMatchObject([{ dueAt: "2026-12-02T13:00:00.000Z" }]);
+  });
+
+  it("wakes the work for a round of a notice only while someone in it did not answer", async () =>
+  {
+    const base = new Base();
+    await base.capability.beforeSend?.({ ...send(0), notice: true }, paced);
+    const person = { participantId, personId, reference: "P1", name: "Ana", outcome: null, answer: null };
+    const round = async () =>
+      (await base.capability.deliverTimers?.(base.timers, paced, new AbortController().signal))
+        ?.map(({ delivery }) => delivery);
+    const dropped = [{ kind: "DROPPED", reason: "NOT_RELEVANT" }];
+    base.people = [
+      { ...person, status: "REPLIED", answer: "CONFIRMED" },
+      { ...person, status: "REPLIED", outcome: "WRONG_NUMBER" },
+      { ...person, status: "UNREACHABLE" },
+      { ...person, status: "WAITING" },
+    ];
+    expect(await round()).toEqual(dropped);
+    base.people = [...base.people, { ...person, status: "CONTACTED" }];
+    expect(await round()).toEqual([{ kind: "WAKE_WORK" }]);
+  });
+
   it("schedules nothing without a pace", async () =>
   {
     const base = new Base();

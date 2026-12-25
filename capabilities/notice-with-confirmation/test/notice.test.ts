@@ -1,6 +1,7 @@
 import { CapabilityManifestSchema, runtimeExtensionKey } from "@agentjarvix/sdk/capability";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { InsistMissingInputSchema } from "../src/insist-missing.ts";
 import { closingSummary } from "../src/notice-reply.ts";
 import { noticeFor } from "../src/notice.ts";
 import { SendNoticeInputSchema } from "../src/send-notice.ts";
@@ -30,7 +31,7 @@ describe("the package", () =>
   it("joins the works, except one that a capability opened, such as a message to someone", () =>
   {
     const { capability } = new Base([]);
-    expect(Object.keys(capability.tools?.(workRun()) ?? {})).toEqual(["send_notice"]);
+    expect(Object.keys(capability.tools?.(workRun()) ?? {})).toEqual(["send_notice", "insist_missing"]);
     expect(runtime.joinsOpenedWork).toBe(false);
     expect(capability.tools?.(workRun({ kind: "CONVERSATION", owner: { conversationId } }))).toEqual({});
   });
@@ -159,6 +160,98 @@ describe("sending", () =>
   {
     expect(noticeFor(text, name)).toBe(written);
   });
+});
+
+describe("insisting", () =>
+{
+  const text = "{name}, consegue me dizer se você vem?";
+  async function sent(size: number): Promise<Base>
+  {
+    const base = new Base(team(size));
+    await base.call(notice);
+    await base.sweep();
+    base.send.mockClear();
+    return base;
+  }
+  const insist = (base: Base, wakeId = "wake-1") =>
+    base.call({ text }, workRun({ wakeId }), "insist_missing");
+
+  it("sends one text of the model to each person who is missing, 8 seconds apart", async () =>
+  {
+    const base = await sent(40);
+    expect(await insist(base)).toEqual({ scheduled: 40 });
+    const due = base.timers.slice(40).map(({ dueAt }) => Date.parse(dueAt));
+    expect(due.map((at) => at - (due[0] ?? 0))).toEqual(due.map((_, index) => index * 8_000));
+    await base.sweep();
+    expect(base.send.mock.calls.map(([sending]) => sending.text))
+      .toEqual(team(40).map((name) => `${name}, consegue me dizer se você vem?`));
+  });
+
+  it("insists with no one who answered or was not reached", async () =>
+  {
+    const base = await sent(4);
+    base.change("person-1", { answer: "CONFIRMED" });
+    base.change("person-2", { answer: "CANNOT" });
+    base.change("person-3", { outcome: "WRONG_NUMBER" });
+    expect(await insist(base)).toEqual({ scheduled: 1 });
+    await base.sweep();
+    expect(base.send.mock.calls.map(([{ participantId }]) => participantId)).toEqual(["person-4"]);
+    base.change("person-4", { answer: "CONFIRMED" });
+    expect(await insist(base, "wake-2")).toEqual({ scheduled: 0, reason: "NOTHING_TO_SEND" });
+  });
+
+  it("sends nothing to who answers before it goes out", async () =>
+  {
+    const base = await sent(2);
+    await insist(base);
+    base.change("person-1", { status: "REPLIED", answer: "CONFIRMED" });
+    expect((await base.sweep()).map(({ delivery }) => delivery.kind)).toEqual(["DROPPED", "DELIVERED"]);
+    expect(base.send).toHaveBeenCalledOnce();
+    expect(base.timers.slice(2).every(({ cancelOn }) => cancelOn.includes("PARTICIPANT_REPLY"))).toBe(true);
+  });
+
+  it("insists once in a wake, also when its run is repeated after the messages went out", async () =>
+  {
+    const base = await sent(2);
+    expect(await insist(base)).toEqual({ scheduled: 2 });
+    await base.sweep();
+    expect(await insist(base)).toEqual({ scheduled: 0, reason: "NOTHING_TO_SEND" });
+    expect(base.timers).toHaveLength(4);
+    expect(await insist(base, "wake-2")).toEqual({ scheduled: 2 });
+  });
+
+  it("sends nothing more while the last insistence is still on its way", async () =>
+  {
+    const base = await sent(2);
+    await insist(base);
+    expect(await insist(base, "wake-2")).toEqual({ scheduled: 0, reason: "NOTHING_TO_SEND" });
+  });
+
+  it("wakes the work when Follow-up does not let it go", async () =>
+  {
+    const base = await sent(1);
+    await insist(base);
+    base.send.mockResolvedValueOnce({ status: "REFUSED", reason: "CAPABILITY" });
+    expect((await base.sweep()).map(({ delivery }) => delivery)).toEqual([{ kind: "WAKE_WORK" }]);
+  });
+
+  it("wakes the work once when everyone is at the limit of insisting", async () =>
+  {
+    const base = await sent(40);
+    await insist(base);
+    base.send.mockResolvedValue({ status: "REFUSED", reason: "CAPABILITY" });
+    const kinds = (await base.sweep()).map(({ delivery }) => delivery.kind);
+    expect(kinds).toEqual([...Array.from({ length: 39 }, () => "DROPPED"), "WAKE_WORK"]);
+  });
+
+  it.each(["", "{name}, {name}?", "{nome}, você vem?", "{{requester}} pergunta de novo"])(
+    "refuses the text %j",
+    (refused) =>
+    {
+      const input = { text: refused };
+      expect(InsistMissingInputSchema.safeParse(input).success).toBe(false);
+    },
+  );
 });
 
 describe("reading the answers", () =>

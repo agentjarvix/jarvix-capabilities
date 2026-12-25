@@ -83,6 +83,12 @@ function groupOf(
   return timerPending ? "waitingToGoOut" : "notReached";
 }
 
+/** They got the notice and still did not say whether they confirm, so the work may insist with them. */
+export function isMissing(person: CapabilityParticipant): boolean
+{
+  return groupOf(person, false) === "missing";
+}
+
 /**
  * Everyone the notice was scheduled for: another participant of the work is in no group. The timer of one that just
  * went out stays pending until the sweep saves it, so whoever was already contacted is not waiting.

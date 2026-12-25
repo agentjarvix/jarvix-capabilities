@@ -301,7 +301,8 @@ export const FollowUpSettingsSchema = z.object({
 /**
  * Insisting with someone who does not answer. The limit does not count the first message, so a limit of 2 is one
  * message and two more. With a pace set, each message schedules when the work looks at that participant again, and
- * their reply cancels it; without one, the model decides from the urgency.
+ * their reply cancels it; without one, the model decides from the urgency. A notice goes to many people a few seconds
+ * apart, so its work has one timer for all of them, which each message moves: it is due a pace after the last one.
  */
 export async function insist(
   timers: CapabilityTimers,
@@ -318,25 +319,39 @@ export async function insist(
     } messages without answering, which is the limit, so nothing was sent. Do not write to them again. Go on with the others; when nobody is left, end the Case as failed with the reason PARTICIPANTS_UNRESPONSIVE.`;
   }
   if (intervalMinutes === undefined) return null;
+  const dueAt = new Date(now().getTime() + intervalMinutes * 60_000).toISOString();
+  const { source, sourceId, context, idempotencyKey } = send.notice === true
+    ? {
+      source: "NOTICE_ROUND" as const,
+      sourceId: null,
+      context: "People who got the notice did not answer the last message.",
+      // One held for the next day goes out under the same operation, and moves the timer again.
+      idempotencyKey: `insist-round:${send.workId}:${send.operationId}:${dueAt}`,
+    }
+    : {
+      source: "INSISTENCE" as const,
+      sourceId: send.participantId,
+      context: "A participant did not answer the last message.",
+      idempotencyKey: `insist:${send.workId}:${send.participantId}:${send.operationId}`,
+    };
   const { timer } = await timers.schedule({
-    dueAt: new Date(now().getTime() + intervalMinutes * 60_000).toISOString(),
+    dueAt,
     // Of the work alone: a timer that names a person or a group is deleted with them, and the work goes on.
     workId: send.workId,
     personId: null,
     ownerGroupId: null,
     conversationId: null,
-    sourceId: send.participantId,
-    context: "A participant did not answer the last message.",
-    settings: { source: "INSISTENCE", requested: true, relevance: 1, subject: null },
-    cancelOn: ["PARTICIPANT_REPLY"],
-    idempotencyKey: `insist:${send.workId}:${send.participantId}:${send.operationId}`,
+    sourceId,
+    context,
+    settings: { source, requested: true, relevance: 1, subject: null },
+    cancelOn: sourceId === null ? [] : ["PARTICIPANT_REPLY"],
+    idempotencyKey,
   }, run.requestContext);
   for (const waiting of await timers.list(send.workId, run.requestContext))
   {
     if (
       waiting.status === "PENDING" && waiting.timerId !== timer.timerId
-      && waiting.sourceId === send.participantId
-      && sourceOf(waiting) === "INSISTENCE"
+      && waiting.sourceId === sourceId && sourceOf(waiting) === source
     )
     {
       await timers.cancel(waiting.timerId, run.requestContext);

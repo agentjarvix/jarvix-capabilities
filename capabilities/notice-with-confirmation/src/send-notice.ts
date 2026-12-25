@@ -4,7 +4,7 @@ import { z } from "zod";
 import { keepNotice, namePlaceholder, type NoticeHost, noticeWork, requesterPlaceholder } from "./notice.ts";
 
 /** The number sends 8 messages a minute at most, and the timers of other people wait while the sweep sends these. */
-const spacingMs = 8_000;
+export const spacingMs = 8_000;
 
 export const SendNoticeInputSchema = z.strictObject({
   text: z.string().trim().min(1).refine(

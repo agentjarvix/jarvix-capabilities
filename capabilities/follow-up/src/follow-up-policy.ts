@@ -4,8 +4,11 @@ import { localDate } from "./local-date.ts";
 
 /** What a Follow-up keeps in its timer, beyond what every timer has. */
 export const FollowUpTimerSchema = z.strictObject({
-  /** INSISTENCE wakes the work about a participant who did not answer; the others become a message. */
-  source: z.enum(["CHECK_IN", "IDLE_CASE", "CASE", "INSISTENCE"]),
+  /**
+   * INSISTENCE wakes the work about a participant who did not answer, and NOTICE_ROUND about everyone who got a notice
+   * and did not; the others become a message.
+   */
+  source: z.enum(["CHECK_IN", "IDLE_CASE", "CASE", "INSISTENCE", "NOTICE_ROUND"]),
   requested: z.boolean(),
   relevance: z.number().min(0).max(1),
   /** The subject of a check-in, in the Person's own words; null for any other Follow-up. */
