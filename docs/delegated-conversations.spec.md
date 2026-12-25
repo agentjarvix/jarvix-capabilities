@@ -7,19 +7,19 @@ status: ready
 
 ## Purpose and authority
 
-Someone in a conversation asks Envoy to talk with another person.
+Someone in a conversation asks Runtime to talk with another person.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-envoy/docs/base/capabilities.spec.md).
+[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
 
-Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.spec.md) says.
+Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
 
 ## Decided
 
-- Someone in a conversation asks Envoy to tell, ask or settle something with another person,
+- Someone in a conversation asks Runtime to tell, ask or settle something with another person,
   such as "tell João that the meeting moved" or "find a plumber and settle it with him". It
   comes from Jarvix's Delegated Conversations, with its rules, and Jarvix Assistant keeps it on.
-- When it is off, nobody in a conversation can make Envoy write to someone else. Envoy writes
+- When it is off, nobody in a conversation can make Runtime write to someone else. Runtime writes
   only to the people whom the application indicated and to whoever wrote to it.
 - A message to someone is not followed as a Case. The person who asked hears only the result, or
   a question, and is told once when there is no answer.
@@ -27,7 +27,7 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
 ## What the current Jarvix does
 
 This part describes the current Jarvix, and is copied with its tests. Where it differs from
-what is decided above, what is above wins. The [Parity list](../../jarvix-envoy/docs/parity.md) has each rule and
+what is decided above, what is above wins. The [Parity list](../../jarvix-runtime/docs/parity.md) has each rule and
 its test.
 
 Jarvix writes to someone on a Person's behalf on WhatsApp: it delivers what the
@@ -42,7 +42,7 @@ Case and adds only what is specific to them.
 [Agent Assistance](../../jarvix-assistant/docs/product/agent-assistance.spec.md#approvals-and-effects) owns which
 operations need the Person's approval.
 [Reminders](../../jarvix-services/docs/reminders.spec.md) owns Reminders and their alerts.
-The [WhatsApp Channel](../../jarvix-envoy/docs/channels/whatsapp-channel.spec.md) owns transport.
+The [WhatsApp Channel](../../jarvix-runtime/docs/channels/whatsapp-channel.spec.md) owns transport.
 
 ### Rules
 

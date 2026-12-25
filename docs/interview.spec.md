@@ -7,12 +7,12 @@ status: ready
 
 ## Purpose and authority
 
-Envoy talks with someone to gather what the application needs to know.
+Runtime talks with someone to gather what the application needs to know.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-envoy/docs/base/capabilities.spec.md).
+[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
 
-Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.spec.md) says.
+Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
 
 ## Decided
 
@@ -23,9 +23,9 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
   short summary of what it noted, never a long text.
   - It returns the information without waiting for an OK of the summary. A correction that comes
     later goes to the application, as
-    [Work and Requests](../../jarvix-envoy/docs/base/work-and-requests.spec.md#the-end) says.
+    [Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md#the-end) says.
 - The application says which items are required. When the person does not know one of them or
-  does not want to say it, Envoy explains what it is for, when the application said so, and asks
+  does not want to say it, Runtime explains what it is for, when the application said so, and asks
   once more. An item that is not required is left behind at the first refusal.
 - It returns what it gathered, with what is missing and why. Without a required item, the
   application is told that the interview is incomplete.
@@ -35,4 +35,4 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
 ## From the current Jarvix
 
 Jarvix does not have it as a capability. How a request says which data it wants back is in
-[Work and Requests](../../jarvix-envoy/docs/base/work-and-requests.spec.md).
+[Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md).

@@ -7,13 +7,13 @@ status: in_progress
 
 ## Purpose and authority
 
-Envoy writes again by itself at the right moment: when someone did not answer, or when
+Runtime writes again by itself at the right moment: when someone did not answer, or when
 something needs attention.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-envoy/docs/base/capabilities.spec.md).
+[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
 
-Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.spec.md) says.
+Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
 
 ## Decided
 
@@ -21,7 +21,7 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
   and when it gives up is configured in the capability.
 - The limit of insistence does not count the first message: a limit of 2 is one message and two
   more. Insisting follows the hours of the tenant, unless the request is valid outside them.
-- At the limit, Envoy stops writing to that person, and the work goes on with the others. When
+- At the limit, Runtime stops writing to that person, and the work goes on with the others. When
   nobody is left, it ends as not achieved.
 - Without a pace set, the model decides from the urgency, as Jarvix does with providers.
 - The tenant sets the normal pace of insistence, and a request may change its own.
@@ -29,12 +29,12 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
   the capability. Without a choice, it is 2, as in Jarvix.
 - Noticing that something needs attention, such as a student who stopped coming, is a
   capability, close to the current Jarvix's Follow-up. It is not a fixed duty of the
-  application or of Envoy.
+  application or of Runtime.
 
 ## What the current Jarvix does
 
 This part describes the current Jarvix, and is copied with its tests. Where it differs from
-what is decided above, what is above wins. The [Parity list](../../jarvix-envoy/docs/parity.md) has each rule and
+what is decided above, what is above wins. The [Parity list](../../jarvix-runtime/docs/parity.md) has each rule and
 its test.
 
 A Follow-up is a contact Jarvix starts itself at a scheduled moment. Any use case
