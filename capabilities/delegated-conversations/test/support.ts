@@ -50,6 +50,7 @@ export class Base
       delivery: { deliver: unused },
       data: { read: unused, write: unused, remove: unused },
       participants: { list: () => Promise.resolve([participant]), replies: unused, sendNotice: unused },
+      conversation: { handOver: unused, withTeam: unused, giveBack: unused },
       recipients: { find: this.find, openWork: this.openWork, addParticipant: this.addParticipant },
       timers: {
         schedule: (request) =>
@@ -100,6 +101,7 @@ export function conversationRun(change: Partial<CapabilityRun> = {}): Capability
     identifiedSpeaker: false,
     tenantId: "019b0000-0000-7000-8000-00000000000c",
     personId: "019b0000-0000-7000-8000-000000000001",
+    externalPersonId: null,
     owner: { conversationId },
     workCapability: null,
     wakeId: null,

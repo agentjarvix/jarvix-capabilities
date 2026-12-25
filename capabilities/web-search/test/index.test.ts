@@ -28,6 +28,7 @@ function run(kind: CapabilityRun["kind"]): CapabilityRun
     ownConversation: true,
     identifiedSpeaker: false,
     personId: null,
+    externalPersonId: null,
     tenantId: "019b0000-0000-7000-8000-000000000001",
     owner: { conversationId: "019b0000-0000-7000-8000-000000000002" },
     workCapability: null,
