@@ -6,7 +6,7 @@ import type {
   CapabilityTimerRequest,
   CapabilityTimers,
   CapabilityWorkState,
-} from "@jarvix/sdk/capability";
+} from "@agentjarvix/sdk/capability";
 import { createTool } from "@mastra/core/tools";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -85,7 +85,7 @@ export function sourceOf(timer: Pick<CapabilityTimerRequest, "settings">): Follo
 }
 
 /** SPENT once the activation's wait was refused for leaving the Case open without an idle check: refused only once. */
-const idleCheckRefusalKey = "envoy.follow-up.idle-check-refusal";
+const idleCheckRefusalKey = "follow-up.idle-check-refusal";
 
 /**
  * Refuses, once, a step that leaves the Case open without a scheduled idle check, with the Person's timezone, so the

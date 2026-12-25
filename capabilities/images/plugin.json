@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Replies with images: lists, tables, status cards and charts.",
   "extensions": {
-    "org.jarvix.envoy": {
+    "com.agentjarvix": {
       "kind": "CORE",
       "entry": "./dist/index.js",
       "settings": {

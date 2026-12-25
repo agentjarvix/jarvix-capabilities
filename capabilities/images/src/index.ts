@@ -1,4 +1,4 @@
-import { defineCapability } from "@jarvix/sdk/capability";
+import { defineCapability } from "@agentjarvix/sdk/capability";
 import { z } from "zod";
 import { RichReplyRenderers } from "./rich-reply-renderers.ts";
 import { createRichReplyTools } from "./rich-reply-tools.ts";

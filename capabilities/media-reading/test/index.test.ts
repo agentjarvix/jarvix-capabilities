@@ -2,10 +2,10 @@ import {
   type CapabilityHost,
   CapabilityManifestSchema,
   type CapabilityMediaReading,
-  envoyExtensionKey,
   MediaInferenceError,
+  runtimeExtensionKey,
   type WorkersAi,
-} from "@jarvix/sdk/capability";
+} from "@agentjarvix/sdk/capability";
 import { RequestContext } from "@mastra/core/request-context";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -47,7 +47,7 @@ afterEach(() => vi.restoreAllMocks());
 
 it("declares a valid manifest", () =>
 {
-  expect(CapabilityManifestSchema.parse(manifest).extensions[envoyExtensionKey].modelAliases)
+  expect(CapabilityManifestSchema.parse(manifest).extensions[runtimeExtensionKey].modelAliases)
     .toEqual(["audio", "photos"]);
 });
 

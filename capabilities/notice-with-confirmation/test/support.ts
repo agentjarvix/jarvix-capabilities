@@ -4,11 +4,11 @@ import type {
   CapabilityParticipants,
   CapabilityRun,
   CapabilityTimer,
-  EnvoyCapability,
   JsonObject,
   NoticeDelivery,
+  RuntimeCapability,
   TimerResult,
-} from "@jarvix/sdk/capability";
+} from "@agentjarvix/sdk/capability";
 import { Classifier } from "@mastra/core/classifier";
 import { RequestContext } from "@mastra/core/request-context";
 import { noopObserve } from "@mastra/core/tools";
@@ -29,7 +29,7 @@ export class Base
   people: CapabilityParticipant[] = [];
   readonly send = vi.fn<CapabilityParticipants["sendNotice"]>();
   readonly decide = vi.fn<() => Picked>();
-  readonly capability: EnvoyCapability;
+  readonly capability: RuntimeCapability;
 
   constructor(names: readonly (string | null)[])
   {

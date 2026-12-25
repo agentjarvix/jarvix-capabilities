@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Talks with someone to gather what the application needs to know.",
   "extensions": {
-    "org.jarvix.envoy": {
+    "com.agentjarvix": {
       "kind": "CORE",
       "runs": {
         "work": [

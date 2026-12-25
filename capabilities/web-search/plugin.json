@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Looks something up on the internet during a conversation.",
   "extensions": {
-    "org.jarvix.envoy": {
+    "com.agentjarvix": {
       "kind": "CORE",
       "entry": "./dist/index.js",
       "wakes": [

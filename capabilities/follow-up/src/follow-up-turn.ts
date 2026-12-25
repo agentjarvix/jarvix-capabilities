@@ -3,7 +3,7 @@ import type {
   CapabilityRun,
   CapabilityTimers,
   JsonObject,
-} from "@jarvix/sdk/capability";
+} from "@agentjarvix/sdk/capability";
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
 import { FollowUpTimerSchema } from "./follow-up-policy.ts";
@@ -11,7 +11,7 @@ import { sourceOf, workBinding } from "./follow-up-scheduling.ts";
 import { readStoppedSubjects, resumeSubject, stopSubject } from "./stopped-subjects.ts";
 
 /** The Follow-up IDs of this turn's list, in the order the model saw them: its index is the position. */
-export const followUpIndexKey = "envoy.follow-up.index";
+export const followUpIndexKey = "follow-up.index";
 /** The model sees at most this many scheduled Follow-ups of the turn's audience. */
 export const maximumListedFollowUps = 20;
 /** A Case's own scheduled Follow-ups are looked for among at most this many of its audience's. */

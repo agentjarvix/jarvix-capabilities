@@ -1,4 +1,4 @@
-import { type CapabilityRun, defineCapability, MediaInferenceError } from "@jarvix/sdk/capability";
+import { type CapabilityRun, defineCapability, MediaInferenceError } from "@agentjarvix/sdk/capability";
 import { z } from "zod";
 import { DoclingPdfConversion, DoclingRequestOptionsSchema } from "./docling-pdf-conversion.ts";
 import { CloudflareMediaInference } from "./media-inference.ts";

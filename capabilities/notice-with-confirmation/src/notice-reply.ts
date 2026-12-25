@@ -1,4 +1,4 @@
-import type { CapabilityRun, ParticipantReply, ParticipantReplyResult } from "@jarvix/sdk/capability";
+import type { CapabilityRun, ParticipantReply, ParticipantReplyResult } from "@agentjarvix/sdk/capability";
 import { type NoticeHost, readNotice, waitingToGoOut } from "./notice.ts";
 
 /** What the work's end says; who confirmed and who cannot are in the participants themselves. */

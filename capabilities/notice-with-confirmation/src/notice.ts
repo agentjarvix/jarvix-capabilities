@@ -3,13 +3,13 @@ import type {
   CapabilityParticipant,
   CapabilityRun,
   JsonObject,
-} from "@jarvix/sdk/capability";
+} from "@agentjarvix/sdk/capability";
 import type { RequestContext } from "@mastra/core/request-context";
 import { z } from "zod";
 
 /** Where each person's name goes in the text. */
 export const namePlaceholder = "{name}";
-/** Where the name of who asks goes. Envoy writes it when the notice goes out, and refuses a notice without it. */
+/** Where the name of who asks goes. The Runtime writes it when the notice goes out, and refuses a notice without it. */
 export const requesterPlaceholder = "{{requester}}";
 
 const noticeKey = "notice";

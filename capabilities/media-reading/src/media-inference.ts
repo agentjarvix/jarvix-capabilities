@@ -1,4 +1,4 @@
-import { MediaInferenceError, type WorkersAiModel } from "@jarvix/sdk/capability";
+import { MediaInferenceError, type WorkersAiModel } from "@agentjarvix/sdk/capability";
 import { z } from "zod";
 import { streamBase64Json } from "./media-stream.ts";
 import type { TranscriptionHints } from "./transcription-contract.ts";

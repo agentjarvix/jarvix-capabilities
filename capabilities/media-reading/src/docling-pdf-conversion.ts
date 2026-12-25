@@ -1,4 +1,4 @@
-import { MediaInferenceError } from "@jarvix/sdk/capability";
+import { MediaInferenceError } from "@agentjarvix/sdk/capability";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";

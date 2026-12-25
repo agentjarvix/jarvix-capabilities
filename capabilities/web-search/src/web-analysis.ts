@@ -1,4 +1,4 @@
-import type { CapabilityModel } from "@jarvix/sdk/capability";
+import type { CapabilityModel } from "@agentjarvix/sdk/capability";
 import { standardSchemaToJSONSchema, toStandardSchema } from "@mastra/core/schema";
 import { z } from "zod";
 

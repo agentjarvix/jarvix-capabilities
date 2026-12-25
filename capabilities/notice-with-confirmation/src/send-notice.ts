@@ -1,4 +1,4 @@
-import type { CapabilityParticipant, CapabilityRun } from "@jarvix/sdk/capability";
+import type { CapabilityParticipant, CapabilityRun } from "@agentjarvix/sdk/capability";
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
 import { keepNotice, namePlaceholder, type NoticeHost, noticeWork, requesterPlaceholder } from "./notice.ts";

@@ -1,4 +1,4 @@
-import type { CapabilityDataStore } from "@jarvix/sdk/capability";
+import type { CapabilityDataStore } from "@agentjarvix/sdk/capability";
 import type { RequestContext } from "@mastra/core/request-context";
 import { z } from "zod";
 

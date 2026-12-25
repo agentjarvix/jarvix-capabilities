@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Listens to audio, sees photos and reads PDFs received in the conversation.",
   "extensions": {
-    "org.jarvix.envoy": {
+    "com.agentjarvix": {
       "kind": "CORE",
       "entry": "./dist/index.js",
       "wakes": [

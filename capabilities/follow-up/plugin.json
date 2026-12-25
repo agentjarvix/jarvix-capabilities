@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Insists when the person does not answer, and notices what needs attention.",
   "extensions": {
-    "org.jarvix.envoy": {
+    "com.agentjarvix": {
       "kind": "CORE",
       "entry": "./dist/index.js",
       "settings": {

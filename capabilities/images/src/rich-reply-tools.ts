@@ -1,4 +1,4 @@
-import { renderedImages, RenderedImageSchema, richReplyRendersKey } from "@jarvix/sdk/capability";
+import { renderedImages, RenderedImageSchema, richReplyRendersKey } from "@agentjarvix/sdk/capability";
 import type { MastraDBMessage } from "@mastra/core/agent";
 import type { RequestContext } from "@mastra/core/request-context";
 import { createTool } from "@mastra/core/tools";
@@ -18,7 +18,7 @@ export interface StoredImage
   readonly mediaId: string;
 }
 
-/** What render_image needs: the renderers, the conversation's locale and where Envoy stores the media it sends. */
+/** What render_image needs: the renderers, the conversation's locale and where the Runtime stores the media it sends. */
 export interface RichReplyToolConfiguration
 {
   readonly renderers: RichReplyRendering;

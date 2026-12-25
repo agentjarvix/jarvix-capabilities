@@ -1,4 +1,4 @@
-import { renderedImages, resolveRenderedImages } from "@jarvix/sdk/capability";
+import { renderedImages, resolveRenderedImages } from "@agentjarvix/sdk/capability";
 import type { MastraDBMessage } from "@mastra/core/agent";
 import { RequestContext } from "@mastra/core/request-context";
 import { isValidationError, noopObserve, type ToolExecutionContext } from "@mastra/core/tools";
@@ -23,7 +23,7 @@ interface StoredPng
   readonly contentType: string;
 }
 
-/** What Envoy stored, by media id, numbered in the order it was stored. */
+/** What the Runtime stored, by media id, numbered in the order it was stored. */
 class ControlledMediaStore
 {
   readonly objects = new Map<string, StoredPng>();

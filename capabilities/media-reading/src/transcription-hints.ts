@@ -1,4 +1,4 @@
-import type { TranscriptionContext } from "@jarvix/sdk/capability";
+import type { TranscriptionContext } from "@agentjarvix/sdk/capability";
 import type { TranscriptionHints } from "./transcription-contract.ts";
 
 /** The most characters of recent text a transcription prompt carries: about the 223 tokens Whisper conditions on. */

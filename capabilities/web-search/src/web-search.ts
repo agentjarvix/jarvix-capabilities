@@ -1,4 +1,4 @@
-import type { TavilyQuota } from "@jarvix/sdk/capability";
+import type { TavilyQuota } from "@agentjarvix/sdk/capability";
 import { type PageLimits, type PageReadResult, readPublicPage } from "./public-page-reader.ts";
 import { type TavilySearch, TavilySearchError, type TavilySearchResult } from "./tavily-search.ts";
 

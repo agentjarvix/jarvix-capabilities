@@ -1,4 +1,4 @@
-import type { CapabilityRun, DueTimer, TimerDelivery, TimerResult } from "@jarvix/sdk/capability";
+import type { CapabilityRun, DueTimer, TimerDelivery, TimerResult } from "@agentjarvix/sdk/capability";
 import { noticeFor, type NoticeHost, readNotice } from "./notice.ts";
 
 async function deliver(

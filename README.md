@@ -1,13 +1,13 @@
 # Jarvix Capabilities
 
-The ways of dealing with people that [Jarvix Envoy](../jarvix-envoy/docs/jarvix-envoy.spec.md)
+The ways of dealing with people that [Jarvix Runtime](../jarvix-runtime/docs/jarvix-runtime.spec.md)
 can turn on, such as insisting, coordinating and negotiating. Why this repository exists is in
 the [Vision](docs/VISION.md).
 
 Each capability is a package with its own Specification. What all of them have in common is in
-[Capabilities](../jarvix-envoy/docs/base/capabilities.spec.md).
+[Capabilities](../jarvix-runtime/docs/base/capabilities.spec.md).
 
-## They come with Envoy
+## They come with the Runtime
 
 | Document | Owns |
 | --- | --- |
@@ -16,7 +16,7 @@ Each capability is a package with its own Specification. What all of them have i
 | [Coordination](docs/coordination.spec.md) | Talking with several people for one objective. |
 | [Notice with Confirmation](docs/notice-with-confirmation.spec.md) | The same notice to a list of people, and who confirmed. |
 | [Interview](docs/interview.spec.md) | Talking to gather the information that was asked for. |
-| [Negotiation](docs/negotiation.spec.md) | How far Envoy may go with the other side. |
+| [Negotiation](docs/negotiation.spec.md) | How far the Runtime may go with the other side. |
 | [Media Reading](docs/media-reading.spec.md) | Audio, photos and PDFs that people send. |
 | [Images](docs/images.spec.md) | Answering with a ready image, such as a table or a chart. |
 | [Human Handover](docs/human-handover.spec.md) | Passing the conversation to someone of the team. |
@@ -26,5 +26,5 @@ Each capability is a package with its own Specification. What all of them have i
 
 | Document | Owns |
 | --- | --- |
-| [Learning](docs/learning.spec.md) | Learning a better way to work. On day 0, Envoy only keeps the outcome of each piece of work. |
+| [Learning](docs/learning.spec.md) | Learning a better way to work. On day 0, the Runtime only keeps the outcome of each piece of work. |
 | [Acting in the World](docs/acting-in-the-world.spec.md) | Ideas still not decided, such as a browser and phone calls. Draft. |

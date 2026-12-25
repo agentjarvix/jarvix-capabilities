@@ -1,4 +1,4 @@
-import { defineCapability } from "@jarvix/sdk/capability";
+import { defineCapability } from "@agentjarvix/sdk/capability";
 import { deliverFollowUps } from "./follow-up-delivery.ts";
 import {
   createCaseFollowUpTools,

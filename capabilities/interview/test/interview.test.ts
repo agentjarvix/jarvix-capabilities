@@ -1,4 +1,4 @@
-import { CapabilityManifestSchema, envoyExtensionKey } from "@jarvix/sdk/capability";
+import { CapabilityManifestSchema, runtimeExtensionKey } from "@agentjarvix/sdk/capability";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -6,20 +6,20 @@ const read = (path: string): string => readFileSync(new URL(`../${path}`, import
 
 describe("the interview package", () =>
 {
-  const { [envoyExtensionKey]: envoy } =
+  const { [runtimeExtensionKey]: runtime } =
     CapabilityManifestSchema.parse(JSON.parse(read("plugin.json"))).extensions;
 
   it("is made only of instructions", () =>
   {
-    expect(envoy.kind).toBe("CORE");
-    expect(envoy.entry).toBeUndefined();
-    expect(envoy.requires).toEqual([]);
+    expect(runtime.kind).toBe("CORE");
+    expect(runtime.entry).toBeUndefined();
+    expect(runtime.requires).toEqual([]);
   });
 
   it("brings each text that its manifest gives to a run, and only to the runs of a work", () =>
   {
-    expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(envoy.runs));
-    expect(envoy.runs).toEqual({ work: ["WORK"] });
+    expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(runtime.runs));
+    expect(runtime.runs).toEqual({ work: ["WORK"] });
   });
 
   it("speaks only of the work whose request asks for data back", () =>

@@ -2,8 +2,8 @@ import {
   type CapabilityHost,
   CapabilityManifestSchema,
   type CapabilityRun,
-  envoyExtensionKey,
-} from "@jarvix/sdk/capability";
+  runtimeExtensionKey,
+} from "@agentjarvix/sdk/capability";
 import { RequestContext } from "@mastra/core/request-context";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -41,7 +41,7 @@ function run(kind: CapabilityRun["kind"]): CapabilityRun
 
 it("declares a valid manifest", () =>
 {
-  expect(CapabilityManifestSchema.parse(manifest).extensions[envoyExtensionKey]).toMatchObject({
+  expect(CapabilityManifestSchema.parse(manifest).extensions[runtimeExtensionKey]).toMatchObject({
     kind: "CORE",
     modelAliases: ["web-analysis"],
   });

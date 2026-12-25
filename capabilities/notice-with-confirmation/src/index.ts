@@ -1,4 +1,4 @@
-import { defineCapability } from "@jarvix/sdk/capability";
+import { defineCapability } from "@agentjarvix/sdk/capability";
 import { deliverNotices } from "./notice-delivery.ts";
 import { readAnswer } from "./notice-reply.ts";
 import { noticeContext } from "./notice.ts";

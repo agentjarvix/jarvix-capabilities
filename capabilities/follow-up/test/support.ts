@@ -4,9 +4,9 @@ import type {
   CapabilityRun,
   CapabilityTimer,
   CapabilityTimerRequest,
-  EnvoyCapability,
   JsonObject,
-} from "@jarvix/sdk/capability";
+  RuntimeCapability,
+} from "@agentjarvix/sdk/capability";
 import { RequestContext } from "@mastra/core/request-context";
 import { noopObserve } from "@mastra/core/tools";
 import { vi } from "vitest";
@@ -24,7 +24,7 @@ export class Base
   readonly stored = new Map<string, string>();
   readonly unrequested: string[] = [];
   readonly deliver = vi.fn<CapabilityDelivery["deliver"]>();
-  readonly capability: EnvoyCapability;
+  readonly capability: RuntimeCapability;
 
   constructor()
   {

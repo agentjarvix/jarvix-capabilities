@@ -1,4 +1,4 @@
-import { defineCapability } from "@jarvix/sdk/capability";
+import { defineCapability } from "@agentjarvix/sdk/capability";
 import { z } from "zod";
 import { createInformativeSearchTool } from "./informative-search-tool.ts";
 import { TavilySearch } from "./tavily-search.ts";

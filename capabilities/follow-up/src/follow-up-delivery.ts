@@ -5,7 +5,7 @@ import type {
   DueTimer,
   TimerDelivery,
   TimerResult,
-} from "@jarvix/sdk/capability";
+} from "@agentjarvix/sdk/capability";
 import { z } from "zod";
 import { decideFollowUps, FollowUpTimerSchema } from "./follow-up-policy.ts";
 import { FollowUpSettingsSchema, sourceOf } from "./follow-up-scheduling.ts";

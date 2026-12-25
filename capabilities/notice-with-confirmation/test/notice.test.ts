@@ -1,4 +1,4 @@
-import { CapabilityManifestSchema, envoyExtensionKey } from "@jarvix/sdk/capability";
+import { CapabilityManifestSchema, runtimeExtensionKey } from "@agentjarvix/sdk/capability";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { closingSummary } from "../src/notice-reply.ts";
@@ -15,16 +15,16 @@ const team = (size: number): readonly string[] =>
 
 describe("the package", () =>
 {
-  const { [envoyExtensionKey]: envoy } = CapabilityManifestSchema.parse(
+  const { [runtimeExtensionKey]: runtime } = CapabilityManifestSchema.parse(
     JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8")),
   ).extensions;
 
   it("needs Follow-up, the decision model and its own timers", () =>
   {
-    expect(envoy.requires).toEqual(["follow-up"]);
-    expect(envoy.modelAliases).toEqual(["decision"]);
-    expect(envoy.wakes).toEqual([{ on: "TIMER" }]);
-    expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(envoy.runs));
+    expect(runtime.requires).toEqual(["follow-up"]);
+    expect(runtime.modelAliases).toEqual(["decision"]);
+    expect(runtime.wakes).toEqual([{ on: "TIMER" }]);
+    expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(runtime.runs));
   });
 
   it("joins only the works that no capability opened", () =>

@@ -5,11 +5,11 @@ import {
   CapabilityManifestSchema,
   type CapabilityMediaStore,
   type CapabilityRun,
-  type EnvoyCapability,
-  envoyExtensionKey,
   type JsonObject,
   renderedImages,
-} from "@jarvix/sdk/capability";
+  type RuntimeCapability,
+  runtimeExtensionKey,
+} from "@agentjarvix/sdk/capability";
 import { RequestContext } from "@mastra/core/request-context";
 import { noopObserve, type ToolExecutionContext } from "@mastra/core/tools";
 import { expect, it, vi } from "vitest";
@@ -42,7 +42,7 @@ function run(kind: CapabilityRun["kind"], settings: JsonObject = {}): Capability
   };
 }
 
-async function render(capability: EnvoyCapability, turn: CapabilityRun): Promise<void>
+async function render(capability: RuntimeCapability, turn: CapabilityRun): Promise<void>
 {
   const tool = ToolSchema.parse((await capability.tools?.(turn))?.["render_image"]);
   await tool.execute(
@@ -81,8 +81,8 @@ async function render(capability: EnvoyCapability, turn: CapabilityRun): Promise
 it("declares a valid manifest, with the colors as its settings", () =>
 {
   const parsed: CapabilityManifest = CapabilityManifestSchema.parse(manifest);
-  expect(parsed.extensions[envoyExtensionKey]).toMatchObject({ kind: "CORE", modelAliases: [] });
-  expect(Object.keys(manifest.extensions[envoyExtensionKey].settings.properties)).toEqual(["colors"]);
+  expect(parsed.extensions[runtimeExtensionKey]).toMatchObject({ kind: "CORE", modelAliases: [] });
+  expect(Object.keys(manifest.extensions[runtimeExtensionKey].settings.properties)).toEqual(["colors"]);
 });
 
 it("renders in every kind of run, and stores the image for the run's owner", async () =>

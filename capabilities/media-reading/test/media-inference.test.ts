@@ -1,4 +1,4 @@
-import { MediaInferenceError } from "@jarvix/sdk/capability";
+import { MediaInferenceError } from "@agentjarvix/sdk/capability";
 import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { afterEach, expect, it, vi } from "vitest";

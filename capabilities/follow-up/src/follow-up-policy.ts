@@ -1,4 +1,4 @@
-import type { CapabilityTimerRequest } from "@jarvix/sdk/capability";
+import type { CapabilityTimerRequest } from "@agentjarvix/sdk/capability";
 import { z } from "zod";
 import { localDate } from "./local-date.ts";
 

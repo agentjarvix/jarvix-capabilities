@@ -1,4 +1,4 @@
-import type { CapabilityRun } from "@jarvix/sdk/capability";
+import type { CapabilityRun } from "@agentjarvix/sdk/capability";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   Base,
