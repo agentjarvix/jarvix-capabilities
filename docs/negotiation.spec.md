@@ -1,7 +1,7 @@
 ---
 id: 20cf36b0-8042-4fcf-a75b-d11a052ee1da
 title: Negotiation
-status: ready
+status: in_progress
 ---
 # Negotiation
 
