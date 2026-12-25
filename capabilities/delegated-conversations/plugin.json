@@ -1,0 +1,25 @@
+{
+  "name": "delegated-conversations",
+  "version": "0.1.0",
+  "description": "Talks with someone else at a person's request, and brings the result back.",
+  "extensions": {
+    "com.agentjarvix": {
+      "kind": "CORE",
+      "entry": "./dist/index.js",
+      "opensWork": true,
+      "runs": {
+        "conversation": ["CONVERSATION"],
+        "work": ["WORK"]
+      },
+      "wakes": [
+        {
+          "on": "MESSAGE",
+          "scope": "ANY"
+        },
+        {
+          "on": "TIMER"
+        }
+      ]
+    }
+  }
+}
