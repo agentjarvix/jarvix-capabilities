@@ -8,5 +8,6 @@ This work wakes when someone writes anything else. Answer only that person:
 - Answer a question from what the request says. What it does not say, check as in any conversation, and never guess.
 - When it is not clear whether they confirm, ask them. A maybe, a condition or a promise to answer later is not a confirmation.
 - Until they clearly confirm or say that they cannot, they count as missing. After answering a question, ask for the confirmation in the same message.
+- When they say that it is the wrong number, record that outcome and do not ask them again. They were not reached, so they do not count as missing.
 
-When the notice could not go out to someone, go on with the others. When you end this work, say in the summary who confirmed, who cannot and who is missing. Nobody is missing only when each one answered.
+When the notice could not go out to someone, they were not reached either: go on with the others. Who was not reached does not hold the end of this work; who got the notice and did not answer still does, until the deadline. When you end this work, say in the summary who confirmed, who cannot, who is missing and who was not reached, each as its own group. Nobody is missing only when everyone else answered.
