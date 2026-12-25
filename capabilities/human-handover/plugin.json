@@ -1,0 +1,56 @@
+{
+  "name": "human-handover",
+  "version": "0.1.0",
+  "description": "Passes a conversation to someone of the team, by the application's rule.",
+  "extensions": {
+    "com.agentjarvix": {
+      "kind": "CORE",
+      "entry": "./dist/index.js",
+      "settings": {
+        "type": "object",
+        "properties": {
+          "answerers": {
+            "type": "array",
+            "description": "Who may answer, in the order to try them. Without anyone, no conversation is passed.",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": { "externalPersonId": { "type": "string" } },
+                  "required": ["externalPersonId"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": { "personId": { "type": "string" } },
+                  "required": ["personId"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "teamMayReturn": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether whoever may answer may also return a conversation, by writing to the Runtime in private."
+          },
+          "validOutsideHours": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the summary goes out at any hour. Otherwise it waits for the tenant's hours."
+          }
+        },
+        "additionalProperties": false
+      },
+      "runs": {
+        "conversation": ["CONVERSATION"]
+      },
+      "wakes": [
+        {
+          "on": "MESSAGE",
+          "scope": "ANY"
+        }
+      ]
+    }
+  }
+}

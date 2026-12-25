@@ -1,0 +1,41 @@
+{
+  "name": "@agentjarvix/capability-human-handover",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
+    "directory": "capabilities/human-handover"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./plugin.json": "./plugin.json"
+  },
+  "files": [
+    "dist",
+    "plugin.json",
+    "skills"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-081f97d.tgz",
+    "@mastra/core": "1.91.0"
+  },
+  "peerDependencies": {
+    "@agentjarvix/sdk": "0.1.0",
+    "@mastra/core": "1.91.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
