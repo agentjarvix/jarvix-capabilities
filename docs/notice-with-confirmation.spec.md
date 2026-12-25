@@ -32,9 +32,14 @@ Only the user decides, as [Jarvix Envoy](../../jarvix-envoy/docs/jarvix-envoy.sp
 - A question is answered from what the request says. What Envoy does not know, it checks, as
   [Conversation](../../jarvix-envoy/docs/base/conversation.spec.md#when-it-does-not-know) says.
   Until the person confirms or says that they cannot, they count as missing.
-- The application is told each answer when it happens and, at the end, who confirmed, who cannot
-  and who is missing. The work ends when everyone has answered or by its deadline, as
+- The application is told each answer when it happens and, at the end, who confirmed, who cannot,
+  who is missing and who was not reached. The work ends when everyone has answered or by its
+  deadline, as
   [Work and Requests](../../jarvix-envoy/docs/base/work-and-requests.spec.md#the-end) says.
+  - Someone who cannot be reached does not hold the end: the number is not on the channel, or
+    whoever answers says that it is the wrong one. They are told apart from who got the notice
+    and did not answer, who still holds the end until the deadline.
+  - To reach that person at the right number, the application makes a new request.
 - It needs [Follow-up](follow-up.spec.md), which insists with who did not answer. Turning it on
   also turns on Follow-up, which cannot be turned off while it is on.
 
