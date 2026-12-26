@@ -47,7 +47,15 @@ describe("the interview package", () =>
     ]],
     ["asks each person and ends with what each one answered", [
       "Without a resultSchema, ask each person whom the goal names, and keep apart what each one answered.",
-      "say what each person answered, by their name, and who did not answer or did not want to say it",
+      "say what each person answered, by their name, and who had not answered by then or did not want to say it",
+    ]],
+    ["closes at the deadline, and names whoever had not answered by then", [
+      "Close the work when everyone answered or did not want to, or when its deadline passes.",
+      "A work without a deadline closes when the wait that you set for their answers ends",
+      "who had not answered by then or did not want to say it",
+    ]],
+    ["leaves open the work that other instructions keep open without a reply", [
+      "unless these instructions say to keep it open without a reply",
     ]],
     ["has the model write no schema and no data", [
       "Give no data, and never write a schema yourself.",
