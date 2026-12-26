@@ -45,9 +45,10 @@ gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Inte
 - **Bring situations** instead of only questions, such as "a customer asks for 20% off, what would
   you do?". The answer goes to the minutes as a rule.
 - **Stop and go on another day,** from where it stopped.
-- **Be a conversation by voice,** with Jarvix present on the screen, listening and answering, as the
-  user pictured it on 2026-12-26. Whoever prefers to write, writes. Which service gives the voice, and
-  what it costs, are still open.
+- **Be a conversation by voice, like a video call,** with Jarvix present on the screen. The microphone
+  stays open, and nobody presses a button to talk, as the user decided on 2026-12-26. Whoever prefers
+  to write, or doesn't allow the microphone, writes. How the voice works belongs to the
+  [Web Channel](../../jarvix-runtime/docs/channels/web-channel.spec.md#voice).
 
 ## From the current Jarvix
 
