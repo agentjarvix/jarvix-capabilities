@@ -18,6 +18,9 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 
 - Sends the same notice to a list of people and knows who confirmed and who is missing. The text
   is the same for everyone, with each person's name in the greeting.
+- A person may also ask for it in the chat, such as "tell the family that lunch changed and see who is
+  coming". They name who receives it, among the same people that
+  [Delegated Conversations](delegated-conversations.spec.md) reaches.
 - Everyone on the list receives it, at the pace of the number. The limit of people contacted at
   the same time, in
   [Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md#talking-with-several-people),
@@ -46,6 +49,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 
 ## From the current Jarvix
 
-Jarvix does not have it: writing to many people at once was outside its scope. Its people
+Jarvix does not have it: writing to many people at once was outside its scope. Jarvix Assistant turns
+it on. Its people
 are reached with the same rules of any [Conversation](../../jarvix-runtime/docs/base/conversation.spec.md), and
 insisting belongs to [Follow-up](follow-up.spec.md).

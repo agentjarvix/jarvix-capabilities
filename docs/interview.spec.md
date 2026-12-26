@@ -29,6 +29,9 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
   once more. An item that is not required is left behind at the first refusal.
 - It returns what it gathered, with what is missing and why. Without a required item, the
   application is told that the interview is incomplete.
+- A person may also ask for it in the chat, such as "ask the guests what each one doesn't eat". What
+  they want to know is what has to be found out, each person they named is asked, and the work ends
+  with what each one answered.
 - It is a package made only of instructions. When it is off, a request may still ask for data
   back, without this way of asking.
 
@@ -52,5 +55,5 @@ gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Inte
 
 ## From the current Jarvix
 
-Jarvix does not have it as a capability. How a request says which data it wants back is in
+Jarvix does not have it as a capability, and Jarvix Assistant turns it on. How a request says which data it wants back is in
 [Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md).
