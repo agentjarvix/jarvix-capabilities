@@ -40,10 +40,10 @@ gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Inte
 
 - **Come prepared.** When there was a study, Jarvix says what it understood and asks only about the
   rest.
-- **Show what it noted.** The minutes appear on the screen during the conversation, and the person
+- **Show what it noted.** The notes appear on the screen during the conversation, and the person
   corrects them there. At the end, the person checks them, and only then do they count.
 - **Bring situations** instead of only questions, such as "a customer asks for 20% off, what would
-  you do?". The answer goes to the minutes as a rule.
+  you do?". The answer goes to the notes as a rule.
 - **Stop and go on another day,** from where it stopped.
 - **Be a conversation by voice, like a video call,** with Jarvix present on the screen. The microphone
   stays open, and nobody presses a button to talk, as the user decided on 2026-12-26. Whoever prefers
