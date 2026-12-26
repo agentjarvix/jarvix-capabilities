@@ -25,5 +25,6 @@ Each capability is a package with its own Specification. What all of them have i
 
 | Document | Owns |
 | --- | --- |
+| [Business Knowledge](docs/business-knowledge.spec.md) | Learning about the business that the agent speaks for. Draft. |
 | [Learning](docs/learning.spec.md) | Learning a better way to work. On day 0, the Runtime only keeps the outcome of each piece of work. |
 | [Acting in the World](docs/acting-in-the-world.spec.md) | Ideas still not decided, such as a browser and phone calls. Draft. |
