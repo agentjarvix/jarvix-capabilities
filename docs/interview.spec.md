@@ -38,14 +38,16 @@ It comes after day 0, with the [Console](../../jarvix-runtime/docs/console/conso
 optional: whoever sets up an agent may talk with Jarvix instead of writing, as in a meeting. What it
 gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Interview also has to:
 
-- **Come prepared.** Jarvix has already read the site and the application, says what it understood,
-  and asks only about the rest.
+- **Come prepared.** When there was a study, Jarvix says what it understood and asks only about the
+  rest.
 - **Show what it noted.** The minutes appear on the screen during the conversation, and the person
   corrects them there. At the end, the person checks them, and only then do they count.
 - **Bring situations** instead of only questions, such as "a customer asks for 20% off, what would
   you do?". The answer goes to the minutes as a rule.
 - **Stop and go on another day,** from where it stopped.
-- Begin with text and recorded audio. A live voice conversation comes later.
+- **Be a conversation by voice,** with Jarvix present on the screen, listening and answering, as the
+  user pictured it on 2026-12-26. Whoever prefers to write, writes. Which service gives the voice, and
+  what it costs, are still open.
 
 ## From the current Jarvix
 
