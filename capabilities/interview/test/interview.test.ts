@@ -9,6 +9,8 @@ describe("the interview package", () =>
   const { [runtimeExtensionKey]: runtime } =
     CapabilityManifestSchema.parse(JSON.parse(read("plugin.json"))).extensions;
 
+  const text = read("skills/work/SKILL.md");
+
   it("is made only of instructions", () =>
   {
     expect(runtime.kind).toBe("CORE");
@@ -22,8 +24,36 @@ describe("the interview package", () =>
     expect(runtime.runs).toEqual({ work: ["WORK"] });
   });
 
-  it("speaks only of the work whose request asks for data back", () =>
+  it("finds out what the application asks for in a resultSchema, and gives it back as data", () =>
   {
-    expect(read("skills/work/SKILL.md")).toMatch(/^When these instructions end with a resultSchema, /u);
+    for (
+      const sentence of [
+        "When these instructions end with a resultSchema, the application wants to know what its fields describe, and you find it out by talking, as an interview.",
+        "Close it with the data that you gathered.",
+        "When a required field is missing, the interview is incomplete: close the work as FAILED, still with the data that you have.",
+      ]
+    ) expect(text).toContain(sentence);
+  });
+
+  it.each<[string, readonly string[]]>([
+    ["finds out what the goal of the work says", [
+      "When they do not, but the goal of this work is to know what one or more people answer, such as what each guest does not eat, it is an interview too: what the goal says is what you have to find out.",
+    ]],
+    ["stays out of any other work", [
+      "Any other work is not an interview, and none of this applies to it.",
+    ]],
+    ["insists with nobody, because no application said what is required", [
+      "Without a resultSchema, nothing is required.",
+    ]],
+    ["asks each person and ends with what each one answered", [
+      "Without a resultSchema, ask each person whom the goal names, and keep apart what each one answered.",
+      "say what each person answered, by their name, and who did not answer or did not want to say it",
+    ]],
+    ["has the model write no schema and no data", [
+      "Give no data, and never write a schema yourself.",
+    ]],
+  ])("without a resultSchema, %s", (_rule, sentences) =>
+  {
+    for (const sentence of sentences) expect(text).toContain(sentence);
   });
 });
