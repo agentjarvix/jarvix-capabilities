@@ -42,5 +42,6 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 
 Jarvix has no team to pass a conversation to, and does not have this capability (CASE-115). Jarvix
 Assistant turns it on, by the rule in
-[Migration from Jarvix](../../jarvix-runtime/docs/base/migration-from-jarvix.spec.md#where-each-part-goes). What happens when someone of the team types by hand is in
+[Migration from Jarvix](../../jarvix-runtime/docs/base/migration-from-jarvix.spec.md#where-each-part-goes).
+What happens when someone of the team types by hand is in
 [Conversation](../../jarvix-runtime/docs/base/conversation.spec.md#when-the-team-writes-by-hand).

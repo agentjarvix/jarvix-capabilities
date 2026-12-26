@@ -50,6 +50,6 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 ## From the current Jarvix
 
 Jarvix does not have it: writing to many people at once was outside its scope. Jarvix Assistant turns
-it on. Its people
-are reached with the same rules of any [Conversation](../../jarvix-runtime/docs/base/conversation.spec.md), and
-insisting belongs to [Follow-up](follow-up.spec.md).
+it on. Its people are reached with the same rules of any
+[Conversation](../../jarvix-runtime/docs/base/conversation.spec.md), and insisting belongs to
+[Follow-up](follow-up.spec.md).
