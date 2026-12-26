@@ -34,7 +34,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 
 ## The meeting that sets up an agent
 
-It comes after day 0, with the [Console](../../jarvix-runtime/docs/console/console.spec.md). It is
+It comes after day 0, with the [Console](../../jarvix-console/docs/console.spec.md). It is
 optional: whoever sets up an agent may talk with Jarvix instead of writing, as in a meeting. What it
 gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Interview also has to:
 
