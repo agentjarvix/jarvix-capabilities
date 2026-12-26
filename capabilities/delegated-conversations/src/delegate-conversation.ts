@@ -1,7 +1,6 @@
 import type { CapabilityHost, CapabilityRun, NamedRecipient } from "@agentjarvix/sdk/capability";
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
-import { foundContact } from "./find-contacts.ts";
 
 /** Whom the person names to be written to: exactly one of a contact card, a telephone or a contact. */
 const RecipientInputSchema = z.strictObject({
@@ -11,8 +10,8 @@ const RecipientInputSchema = z.strictObject({
   phone: z.string().trim().min(1).nullable().describe(
     "A telephone the person wrote, in international format, such as +5511988887777.",
   ),
-  contact: z.int().nonnegative().nullable().describe(
-    "An index find_contacts returned in this same message; an index from an earlier message no longer exists.",
+  contactId: z.string().trim().min(1).nullable().describe(
+    "The contactId that find_contacts gave for them, copied exactly.",
   ),
 });
 
@@ -35,22 +34,15 @@ function indeterminate(detail: string): DelegateConversationResult
   return { status: "REFUSED", reason: "INDETERMINATE", recipientName: null, detail };
 }
 
-/** Whom the input names, or why it names nobody. */
+/** Whom the input names, or null when it does not name exactly one. */
 function namedRecipient(
-  { contactCard, phone, contact }: z.infer<typeof RecipientInputSchema>,
-  { requestContext }: CapabilityRun,
-): NamedRecipient | string
+  { contactCard, phone, contactId }: z.infer<typeof RecipientInputSchema>,
+): NamedRecipient | null
 {
-  if ([contactCard, phone, contact].filter((given) => given !== null).length !== 1)
-  {
-    return "Give exactly one of contactCard, phone or contact. Nothing was started.";
-  }
+  if ([contactCard, phone, contactId].filter((given) => given !== null).length !== 1) return null;
   if (contactCard !== null) return { by: "CARD", position: contactCard };
   if (phone !== null) return { by: "PHONE", phone };
-  const contactId = foundContact(contact, requestContext);
-  return contactId === undefined
-    ? "That index is none of find_contacts' results in this message: indexes start over with each message. Call find_contacts now and use its index. Nothing was started."
-    : { by: "CONTACT", contactId };
+  return contactId === null ? null : { by: "CONTACT", contactId };
 }
 
 /** What a turn of a conversation may do: have whom the person names written to. */
@@ -72,8 +64,11 @@ export function createDelegateConversationTool(
       {
         const signal = abortSignal ?? new AbortController().signal;
         signal.throwIfAborted();
-        const named = namedRecipient(recipient, run);
-        if (typeof named === "string") return indeterminate(named);
+        const named = namedRecipient(recipient);
+        if (named === null)
+        {
+          return indeterminate("Give exactly one of contactCard, phone or contactId. Nothing was started.");
+        }
         const opened = await recipients.openWork({ recipient: named, goal: request }, requestContext, signal);
         if (opened.status === "REFUSED") return opened;
         return {

@@ -12,7 +12,9 @@ afterAll(() =>
   vi.useRealTimers();
 });
 
-const nobody = { contactCard: null, phone: null, contact: null };
+const nobody = { contactCard: null, phone: null, contactId: null };
+const ana = "019b0000-0000-7000-8000-0000000000a1";
+const bruno = "019b0000-0000-7000-8000-0000000000b2";
 const request = "Avisar que a reunião mudou para 15h";
 const replyBy = "2026-12-02T09:00:00-03:00";
 
@@ -45,24 +47,34 @@ describe("the package", () =>
   });
 });
 
+describe("the conversation is told", () =>
+{
+  it("to make one work of what is asked of several people", () =>
+  {
+    expect(readFileSync(new URL("../skills/conversation/SKILL.md", import.meta.url), "utf8")).toContain(
+      "When they ask the same of several people, such as to ask each guest something or to tell the family something and see who confirms, do not call delegate_conversation: route it with route_work as one new goal that names each of them.",
+    );
+  });
+});
+
 describe("delegate_conversation", () =>
 {
-  it("opens a work with a card, a number or someone that find_contacts showed in this turn", async () =>
+  it("opens a work with a card, a number or someone that find_contacts showed", async () =>
   {
     const base = new Base();
     base.openWork.mockResolvedValue({ status: "OPENED", recipientName: "Heitor" });
     base.find.mockResolvedValue([
-      { contactId: "contact-1", name: "Heitor Lima", workGoal: null },
-      { contactId: "contact-2", name: "Heitor Alves", workGoal: "Consertar a pia" },
+      { contactId: ana, name: "Heitor Lima", workGoal: null },
+      { contactId: bruno, name: "Heitor Alves", workGoal: "Consertar a pia" },
     ]);
     const run = conversationRun();
     expect(await base.call(run, "find_contacts", { name: "Heitor" })).toEqual({
       contacts: [
-        { index: 0, name: "Heitor Lima" },
-        { index: 1, name: "Heitor Alves", workGoal: "Consertar a pia" },
+        { contactId: ana, name: "Heitor Lima" },
+        { contactId: bruno, name: "Heitor Alves", workGoal: "Consertar a pia" },
       ],
     });
-    for (const named of [{ contactCard: 0 }, { phone: "+5511988887777" }, { contact: 1 }])
+    for (const named of [{ contactCard: 0 }, { phone: "+5511988887777" }, { contactId: bruno }])
     {
       expect(
         await base.call(run, "delegate_conversation", { recipient: { ...nobody, ...named }, request }),
@@ -71,21 +83,18 @@ describe("delegate_conversation", () =>
     expect(base.openWork.mock.calls.map(([work]) => work)).toEqual([
       { recipient: { by: "CARD", position: 0 }, goal: request },
       { recipient: { by: "PHONE", phone: "+5511988887777" }, goal: request },
-      { recipient: { by: "CONTACT", contactId: "contact-2" }, goal: request },
+      { recipient: { by: "CONTACT", contactId: bruno }, goal: request },
     ]);
   });
 
   it("starts nothing when it is not clear who the recipient is", async () =>
   {
     const base = new Base();
-    base.find.mockResolvedValue([{ contactId: "contact-1", name: "Heitor", workGoal: null }]);
-    await base.call(conversationRun(), "find_contacts", { name: "Heitor" });
     for (
       const recipient of [
         nobody,
         { ...nobody, contactCard: 0, phone: "+5511988887777" },
-        // Found in another turn: its index no longer exists.
-        { ...nobody, contact: 0 },
+        { ...nobody, phone: "+5511988887777", contactId: ana },
       ]
     )
     {
@@ -116,7 +125,7 @@ describe("add_participant", () =>
   const provider = {
     cardReference: null,
     phone: "+5511977776666",
-    contact: null,
+    contactId: null,
     name: "Encanador",
     externalPersonId: "p-1",
   };
@@ -138,7 +147,7 @@ describe("add_participant", () =>
     });
   });
 
-  it("brings in each person that find_contacts showed, even after another search", async () =>
+  it("brings in each person by the reference that find_contacts gave, even in a later run", async () =>
   {
     const base = new Base();
     base.addParticipant.mockResolvedValue({
@@ -146,45 +155,40 @@ describe("add_participant", () =>
       participantId: "participant-2",
       reference: "P2",
     });
-    base.find.mockResolvedValueOnce([{ contactId: "contact-ana", name: "Ana", workGoal: null }]);
-    base.find.mockResolvedValueOnce([{ contactId: "contact-bruno", name: "Bruno", workGoal: null }]);
-    const run = workRun(null);
-    expect(await base.call(run, "find_contacts", { name: "Ana" }))
-      .toEqual({ contacts: [{ index: 0, name: "Ana" }] });
-    expect(await base.call(run, "find_contacts", { name: "Bruno" }))
-      .toEqual({ contacts: [{ index: 1, name: "Bruno" }] });
-    for (const contact of [0, 1])
+    base.find.mockResolvedValueOnce([{ contactId: ana, name: "Ana", workGoal: null }]);
+    base.find.mockResolvedValueOnce([{ contactId: bruno, name: "Bruno", workGoal: null }]);
+    expect(await base.call(workRun(null), "find_contacts", { name: "Ana" }))
+      .toEqual({ contacts: [{ contactId: ana, name: "Ana" }] });
+    const later = workRun(null);
+    expect(await base.call(later, "find_contacts", { name: "Bruno" }))
+      .toEqual({ contacts: [{ contactId: bruno, name: "Bruno" }] });
+    for (const contactId of [ana, bruno])
     {
       expect(
-        await base.call(run, "add_participant", {
-          cardReference: null,
-          phone: null,
-          contact,
-          name: null,
-          externalPersonId: null,
-        }),
+        await base.call(later, "add_participant", { ...provider, phone: null, name: null, contactId }),
       ).toEqual({ status: "ADDED", participantReference: "P2" });
     }
-    expect(base.addParticipant.mock.calls.map(([added]) => added.contact)).toEqual([
-      { contactId: "contact-ana" },
-      { contactId: "contact-bruno" },
-    ]);
+    expect(base.addParticipant.mock.calls.map(([added]) => added.contact))
+      .toEqual([{ contactId: ana }, { contactId: bruno }]);
   });
 
-  it("adds nobody with an index that find_contacts did not give in this run", async () =>
+  it("gives the model the refusal of a reference that the person does not reach", async () =>
   {
     const base = new Base();
-    base.find.mockResolvedValue([{ contactId: "contact-1", name: "Heitor", workGoal: null }]);
-    await base.call(workRun(), "find_contacts", { name: "Heitor" });
-    expect(await base.call(workRun(), "add_participant", { ...provider, phone: null, contact: 0 }))
-      .toMatchObject({ status: "REFUSED", reason: "INDETERMINATE" });
-    expect(base.addParticipant).not.toHaveBeenCalled();
+    base.addParticipant.mockResolvedValue({
+      status: "REFUSED",
+      reason: "INDETERMINATE",
+      recipientName: null,
+      detail: "Nobody was added.",
+    });
+    expect(await base.call(workRun(), "add_participant", { ...provider, phone: null, contactId: "made-up" }))
+      .toEqual({ status: "REFUSED", reason: "INDETERMINATE", detail: "Nobody was added." });
   });
 
   it("adds nobody without exactly one contact", async () =>
   {
     const base = new Base();
-    for (const change of [{ phone: null }, { cardReference: "C1" }, { contact: 0 }])
+    for (const change of [{ phone: null }, { cardReference: "C1" }, { contactId: ana }])
     {
       expect(await base.call(workRun(), "add_participant", { ...provider, ...change }))
         .toMatchObject({ status: "REFUSED", reason: "INDETERMINATE" });
