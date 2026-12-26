@@ -1,26 +1,7 @@
-import type {
-  CapabilityHost,
-  CapabilityRun,
-  NamedRecipient,
-  ReachableContact,
-} from "@agentjarvix/sdk/capability";
+import type { CapabilityHost, CapabilityRun, NamedRecipient } from "@agentjarvix/sdk/capability";
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
-
-/** Whom find_contacts showed the model in this run, in order: its index is the position. */
-export const foundContactsKey = "delegated-conversations.found-contacts";
-const FoundContactIdsSchema = z.array(z.string()).readonly();
-
-const FindContactsInputSchema = z.strictObject({
-  name: z.string().trim().min(1).describe("The name the person used, or part of it."),
-});
-const FindContactsOutputSchema = z.strictObject({
-  contacts: z.array(z.strictObject({
-    index: z.int().nonnegative(),
-    name: z.string(),
-    workGoal: z.string().optional(),
-  })).readonly(),
-});
+import { foundContact } from "./find-contacts.ts";
 
 /** Whom the person names to be written to: exactly one of a contact card, a telephone or a contact. */
 const RecipientInputSchema = z.strictObject({
@@ -54,11 +35,6 @@ function indeterminate(detail: string): DelegateConversationResult
   return { status: "REFUSED", reason: "INDETERMINATE", recipientName: null, detail };
 }
 
-function listed({ name, workGoal }: ReachableContact, index: number)
-{
-  return { index, name, ...(workGoal === null ? {} : { workGoal }) };
-}
-
 /** Whom the input names, or why it names nobody. */
 function namedRecipient(
   { contactCard, phone, contact }: z.infer<typeof RecipientInputSchema>,
@@ -71,14 +47,14 @@ function namedRecipient(
   }
   if (contactCard !== null) return { by: "CARD", position: contactCard };
   if (phone !== null) return { by: "PHONE", phone };
-  const contactId = FoundContactIdsSchema.parse(requestContext.get(foundContactsKey) ?? [])[contact ?? -1];
+  const contactId = foundContact(contact, requestContext);
   return contactId === undefined
     ? "That index is none of find_contacts' results in this message: indexes start over with each message. Call find_contacts now and use its index. Nothing was started."
     : { by: "CONTACT", contactId };
 }
 
-/** What a turn of a conversation may do: find whom the person names, and have them written to. */
-export function createDelegateConversationTools(
+/** What a turn of a conversation may do: have whom the person names written to. */
+export function createDelegateConversationTool(
   { recipients }: Pick<CapabilityHost, "recipients">,
   run: CapabilityRun,
 )
@@ -86,20 +62,6 @@ export function createDelegateConversationTools(
   if (run.kind !== "CONVERSATION") return {};
   const { requestContext } = run;
   return {
-    find_contacts: createTool({
-      id: "find_contacts",
-      description:
-        "Find whom the person can have written to, by name: a participant of one of their pieces of work, with its goal, or a member of one of their groups. Use its index as the contact of delegate_conversation. When nobody matches, or more than one could be meant, ask the person which one, or for a contact card or a number.",
-      inputSchema: FindContactsInputSchema,
-      outputSchema: FindContactsOutputSchema,
-      async execute({ name }, { abortSignal })
-      {
-        abortSignal?.throwIfAborted();
-        const found = await recipients.find(name, requestContext);
-        requestContext.set(foundContactsKey, found.map(({ contactId }) => contactId));
-        return { contacts: found.map(listed) };
-      },
-    }),
     delegate_conversation: createTool({
       id: "delegate_conversation",
       description:
