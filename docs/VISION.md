@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Jarvix Capabilities is where Jarvix Runtime gets its ways of dealing with people: the ones
+Jarvix Capabilities is where Jarvix Runtime gets what it knows how to do: the capabilities
 that come with it, and the ones that the community teaches it.
 
 The ones that come with Runtime cover what every product needs, such as insisting when someone
@@ -16,8 +16,12 @@ once, as a plugin, and everyone can use it.
 
 ## What a capability is
 
-A capability is something that the agent knows how to do with people, such as following up,
-coordinating several people or carrying out a survey.
+A capability is something that the agent knows how to do. There are three kinds:
+
+- **dealing with people**, such as following up, negotiating or carrying out a survey;
+- **understanding the owner and their business**, such as its prices, its rules and what
+  people send;
+- **acting in the real world**, such as searching the web.
 
 It is a plugin in the open Agent Plugins format, complete in one package:
 
@@ -42,7 +46,7 @@ instructions, so someone who knows the work and does not program can also contri
 
 ## What it is, and what it is not
 
-- **It is about how to deal with people, not about a subject.** Negotiating a price is a
+- **It is about knowing how to do something, not about a subject.** Negotiating a price is a
   capability. The catalog of who sells is a subject, and belongs to a service, in the
   `jarvix-services` repository.
 - **It is the home of every capability.** The ones that come with Runtime and the catalog of

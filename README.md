@@ -1,8 +1,8 @@
 # Jarvix Capabilities
 
-The ways of dealing with people that [Jarvix Runtime](../jarvix-runtime/docs/jarvix-runtime.spec.md)
-can turn on, such as insisting, coordinating and negotiating. Why this repository exists is in
-the [Vision](docs/VISION.md).
+What [Jarvix Runtime](../jarvix-runtime/docs/jarvix-runtime.spec.md) knows how to do, and can turn
+on: deal with people, understand the owner and their business, and act in the real world. Why this
+repository exists is in the [Vision](docs/VISION.md).
 
 Each capability is a package with its own Specification. What all of them have in common is in
 [Capabilities](../jarvix-runtime/docs/base/capabilities.spec.md).
