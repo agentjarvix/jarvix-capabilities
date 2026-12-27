@@ -226,8 +226,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -239,8 +239,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -252,8 +252,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -268,8 +268,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -277,8 +277,8 @@ importers:
   capabilities/interview:
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -290,8 +290,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -303,8 +303,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -316,8 +316,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
@@ -335,8 +335,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz
-        version: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
+        specifier: file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz
+        version: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))
       '@ai-sdk/provider':
         specifier: 4.0.39
         version: 4.0.39
@@ -376,8 +376,8 @@ packages:
       express:
         optional: true
 
-  '@agentjarvix/sdk@file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz':
-    resolution: {integrity: sha512-gz0bTZvDbM4Nolc7krrQVljbGuZHiJSZ+rvdxED8L4rHnQJBA2b1q/AYGW9yxCDtbT/RyBEzZFgqir7hoYX0KQ==, tarball: file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz}
+  '@agentjarvix/sdk@file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz':
+    resolution: {integrity: sha512-K0XMenb8Ad+AW5gbLRbM698LNGPyEWx4nl7NHdsQ9LG/bi0mo/DONeUrk3hRJk2/uJcQoL5LlRirWFQ9C89AfA==, tarball: file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz}
     version: 0.1.0
     engines: {node: '>=26.15.1'}
     peerDependencies:
@@ -2314,7 +2314,7 @@ snapshots:
       jose: 6.3.1
       uuid: 11.1.1
 
-  '@agentjarvix/sdk@file:vendor/agentjarvix-sdk-0.1.0-f823495.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))':
+  '@agentjarvix/sdk@file:vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(@opentelemetry/api@1.10.0)(zod@4.6.7))':
     dependencies:
       '@formatjs/intl-localematcher': 0.10.4
       '@sentry/node': 11.29.0

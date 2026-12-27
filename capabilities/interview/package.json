@@ -18,7 +18,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-f823495.tgz",
+    "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz",
     "@mastra/core": "1.91.0"
   },
   "publishConfig": {

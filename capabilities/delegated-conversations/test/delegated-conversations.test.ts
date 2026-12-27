@@ -57,6 +57,35 @@ describe("the conversation is told", () =>
   });
 });
 
+describe("find_contacts", () =>
+{
+  it("gives the personReference of a work's participant and of a group member, and says what each id is for", async () =>
+  {
+    const base = new Base();
+    base.find.mockResolvedValue([
+      { contactId: ana, personReference: "provider:7", name: "Ana Reparos", workGoal: "Consertar a pia" },
+      { contactId: bruno, personReference: "ana-7", name: "Ana", workGoal: null },
+    ]);
+    for (const run of [conversationRun(), workRun(null)])
+    {
+      expect(await base.call(run, "find_contacts", { name: "Ana" })).toEqual({
+        contacts: [
+          {
+            contactId: ana,
+            personReference: "provider:7",
+            name: "Ana Reparos",
+            workGoal: "Consertar a pia",
+          },
+          { contactId: bruno, personReference: "ana-7", name: "Ana" },
+        ],
+      });
+    }
+    expect(readFileSync(new URL("../src/find-contacts.ts", import.meta.url), "utf8")).toContain(
+      "Give its personReference as a reminder's targetReference for a WHEN_TALKING alert, when the person wants to be reminded when they talk to them, or as its assigneeId to assign a Group Reminder to that member; never contactId for either.",
+    );
+  });
+});
+
 describe("delegate_conversation", () =>
 {
   it("opens a work with a card, a number or someone that find_contacts showed", async () =>
@@ -64,14 +93,24 @@ describe("delegate_conversation", () =>
     const base = new Base();
     base.openWork.mockResolvedValue({ status: "OPENED", recipientName: "Heitor" });
     base.find.mockResolvedValue([
-      { contactId: ana, name: "Heitor Lima", workGoal: null },
-      { contactId: bruno, name: "Heitor Alves", workGoal: "Consertar a pia" },
+      { contactId: ana, personReference: "heitor-7", name: "Heitor Lima", workGoal: null },
+      {
+        contactId: bruno,
+        personReference: "provider:7",
+        name: "Heitor Alves",
+        workGoal: "Consertar a pia",
+      },
     ]);
     const run = conversationRun();
     expect(await base.call(run, "find_contacts", { name: "Heitor" })).toEqual({
       contacts: [
-        { contactId: ana, name: "Heitor Lima" },
-        { contactId: bruno, name: "Heitor Alves", workGoal: "Consertar a pia" },
+        { contactId: ana, personReference: "heitor-7", name: "Heitor Lima" },
+        {
+          contactId: bruno,
+          personReference: "provider:7",
+          name: "Heitor Alves",
+          workGoal: "Consertar a pia",
+        },
       ],
     });
     for (const named of [{ contactCard: 0 }, { phone: "+5511988887777" }, { contactId: bruno }])
@@ -155,13 +194,23 @@ describe("add_participant", () =>
       participantId: "participant-2",
       reference: "P2",
     });
-    base.find.mockResolvedValueOnce([{ contactId: ana, name: "Ana", workGoal: null }]);
-    base.find.mockResolvedValueOnce([{ contactId: bruno, name: "Bruno", workGoal: null }]);
+    base.find.mockResolvedValueOnce([{
+      contactId: ana,
+      personReference: "ana-7",
+      name: "Ana",
+      workGoal: null,
+    }]);
+    base.find.mockResolvedValueOnce([{
+      contactId: bruno,
+      personReference: "bruno-7",
+      name: "Bruno",
+      workGoal: null,
+    }]);
     expect(await base.call(workRun(null), "find_contacts", { name: "Ana" }))
-      .toEqual({ contacts: [{ contactId: ana, name: "Ana" }] });
+      .toEqual({ contacts: [{ contactId: ana, personReference: "ana-7", name: "Ana" }] });
     const later = workRun(null);
     expect(await base.call(later, "find_contacts", { name: "Bruno" }))
-      .toEqual({ contacts: [{ contactId: bruno, name: "Bruno" }] });
+      .toEqual({ contacts: [{ contactId: bruno, personReference: "bruno-7", name: "Bruno" }] });
     for (const contactId of [ana, bruno])
     {
       expect(
