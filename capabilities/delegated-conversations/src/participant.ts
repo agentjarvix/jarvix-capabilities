@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const AddParticipantInputSchema = z.strictObject({
   cardReference: z.string().trim().min(1).nullable().describe(
-    "The reference of a contact card that this work shows; null when you give phone or contactId.",
+    "The reference of a contact card that this work shows, or the contactReference a tool gave, copied exactly; null when you give phone or contactId.",
   ),
   phone: z.string().trim().min(1).nullable().describe(
     "A telephone in international format, such as +5511988887777, exactly as a message or a tool gave it; null when you give cardReference or contactId.",

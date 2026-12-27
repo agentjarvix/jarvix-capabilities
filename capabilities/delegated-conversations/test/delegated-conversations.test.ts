@@ -172,6 +172,22 @@ describe("add_participant", () =>
       .toEqual([{ contactId: ana }, { contactId: bruno }]);
   });
 
+  it("takes the contactReference that a tool gave in the place of a card, and says so to the model", async () =>
+  {
+    const base = new Base();
+    base.addParticipant.mockResolvedValue({
+      status: "ADDED",
+      participantId: "participant-2",
+      reference: "P2",
+    });
+    const found = { ...provider, phone: null, cardReference: "provider:7" };
+    expect(await base.call(workRun(null), "add_participant", found))
+      .toEqual({ status: "ADDED", participantReference: "P2" });
+    expect(base.addParticipant.mock.calls[0]?.[0].contact).toEqual({ cardReference: "provider:7" });
+    expect(readFileSync(new URL("../src/participant.ts", import.meta.url), "utf8"))
+      .toContain("or the contactReference a tool gave");
+  });
+
   it("gives the model the refusal of a reference that the person does not reach", async () =>
   {
     const base = new Base();
