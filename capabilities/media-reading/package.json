@@ -1,6 +1,7 @@
 {
   "name": "@agentjarvix/capability-media-reading",
   "version": "0.2.0",
+  "private": true,
   "description": "Understands the audio, photos and PDFs that people send. A capability for Jarvix, the AI agent runtime that gets things done with people on WhatsApp, Telegram, Teams, Slack and Discord.",
   "keywords": [
     "jarvix",

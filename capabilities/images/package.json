@@ -1,6 +1,7 @@
 {
   "name": "@agentjarvix/capability-images",
   "version": "0.2.0",
+  "private": true,
   "description": "Answers with a ready image, such as a table or a chart. A capability for Jarvix, the AI agent runtime that gets things done with people on WhatsApp, Telegram, Teams, Slack and Discord.",
   "keywords": [
     "jarvix",
