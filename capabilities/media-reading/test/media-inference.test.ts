@@ -15,8 +15,8 @@ afterEach(() => vi.restoreAllMocks());
 
 it("streams audio as the documented JSON payload and validates transcription", async () =>
 {
-  // Synthetic Portuguese speech with a distinct service, price and time in that order.
-  const fixture = new URL("./fixtures/provider-voice.ogg", import.meta.url);
+  // A 440 Hz tone made with ffmpeg. The transcription is faked, so it needs no voice.
+  const fixture = new URL("./fixtures/tone.ogg", import.meta.url);
   const expectedBytes = await readFile(fixture);
   const transcript = "Troco o disjuntor. Fica cento e oitenta reais. Posso ir amanhã às nove.";
   let body = "";

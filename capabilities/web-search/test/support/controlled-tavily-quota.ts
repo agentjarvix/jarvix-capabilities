@@ -1,6 +1,6 @@
 import type { TavilyQuota, TavilyQuotaReservation } from "@agentjarvix/sdk/capability";
 
-/** Counts as Jarvix's `tavily_quota` row of the month does, in memory. */
+/** Counts the searches of the month in memory. */
 export class ControlledTavilyQuota implements TavilyQuota
 {
   reservations = 0;
