@@ -1,7 +1,7 @@
 ---
 id: 47a6f74e-cc42-4894-afc3-c7bef8e703e5
 title: Web Search
-status: in_progress
+status: done
 ---
 # Web Search
 

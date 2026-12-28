@@ -1,7 +1,7 @@
 ---
 id: a472fef5-8e8b-48fc-8525-905ce8ef13e6
 title: Follow-up
-status: in_progress
+status: done
 ---
 # Follow-up
 

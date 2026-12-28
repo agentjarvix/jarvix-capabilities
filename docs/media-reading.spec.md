@@ -1,7 +1,7 @@
 ---
 id: 079f5c6e-231f-40f5-a3b1-f3d1cd3c18b0
 title: Media Reading
-status: in_progress
+status: done
 ---
 # Media Reading
 
