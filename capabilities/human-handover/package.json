@@ -56,8 +56,8 @@
     "@mastra/core": "1.91.0"
   },
   "peerDependencies": {
-    "@agentjarvix/sdk": "0.2.0",
-    "@mastra/core": "1.91.0"
+    "@agentjarvix/sdk": "~0.2.0",
+    "@mastra/core": "^1.91.0"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
