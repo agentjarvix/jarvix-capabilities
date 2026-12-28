@@ -10,9 +10,9 @@ status: in_progress
 Runtime looks something up on the internet when it needs information that it does not have.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
+Capabilities.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -24,7 +24,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 ## What the current Jarvix does
 
 This part describes the current Jarvix, and is copied with its tests. Where it differs from
-what is decided above, what is above wins. The [Parity list](../../jarvix-runtime/docs/parity.md) has each rule and
+what is decided above, what is above wins. The Parity list has each rule and
 its test.
 
 Jarvix searches the web whenever it needs information it does not have: opening
@@ -32,10 +32,10 @@ hours, procedures, required documents, reference prices, products, and Providers
 that the catalog and Places do not supply well. The web is not crawled or ingested;
 it is searched on demand.
 
-[Provider Search](../../jarvix-services/docs/providers.spec.md) owns the catalog, identity by phone,
-geography, contact verification and ranking. [Provider Contact](../../jarvix-assistant/docs/product/provider-contact.spec.md)
+[Provider Search](https://github.com/agentjarvix/jarvix-services/blob/main/docs/providers.spec.md) owns the catalog, identity by phone,
+geography, contact verification and ranking. Provider Contact
 owns contacting, conversation and what the user receives about Providers. The
-[Foundation](../../jarvix-assistant/docs/engineering/jarvix-foundation.spec.md#knowledge-connectors) owns the
+Foundation owns the
 connector boundary and storage.
 
 ### Rules
@@ -45,7 +45,7 @@ connector boundary and storage.
 - **When:** the Agent decides when to search the web, in a Conversation or in a Case,
   as a read tool beside `provider_search` and Places, within the monthly quota. Every
   Provider search also consults it, as
-  [Provider Search](../../jarvix-services/docs/providers.spec.md#sources-and-order) defines.
+  [Provider Search](https://github.com/agentjarvix/jarvix-services/blob/main/docs/providers.spec.md#sources-and-order) defines.
 - **Service:** the connector uses Tavily's basic search, which returns each result's
   page text.
 - **Free usage only:** the connector stays within Tavily's free monthly usage, 1,000
@@ -83,7 +83,7 @@ connector boundary and storage.
 #### Providers found on the web
 
 - Looking for providers on the web belongs to the
-  [Providers](../../jarvix-services/docs/providers.spec.md#providers-found-on-the-web)
+  [Providers](https://github.com/agentjarvix/jarvix-services/blob/main/docs/providers.spec.md#providers-found-on-the-web)
   service.
 
 ### Usage scenarios

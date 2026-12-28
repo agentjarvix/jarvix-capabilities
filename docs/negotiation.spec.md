@@ -11,11 +11,11 @@ Runtime may close something with the other side without asking again, within the
 was given.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md). Who gives an OK, and what it
+Capabilities. Who gives an OK, and what it
 covers, are in
-[Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md#oks).
+Work and Requests.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -44,7 +44,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 ## From the current Jarvix
 
 These rules are copied, with their tests. The number is the one of the
-[Parity list](../../jarvix-runtime/docs/parity.md), which has the whole rule.
+Parity list, which has the whole rule.
 
 - When the request already allows the conditions, Runtime goes ahead without asking. An OK given
   in the request covers what it says. (CASE-083) The check above is new: in Jarvix, only the main

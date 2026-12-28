@@ -10,9 +10,9 @@ status: in_progress
 Runtime listens to the audio, sees the photos and reads the PDFs that people send.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
+Capabilities.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -23,7 +23,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 ## From the current Jarvix
 
 These rules are copied, with their tests. The number is the one of the
-[Parity list](../../jarvix-runtime/docs/parity.md), which has the whole rule.
+Parity list, which has the whole rule.
 
 - Everything is read when it arrives, before the reply, in private and in groups. Each image of
   a card is described separately. (CONV-138)

@@ -11,9 +11,9 @@ Runtime writes again by itself at the right moment: when someone did not answer,
 something needs attention.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
+Capabilities.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -32,16 +32,16 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
   application or of Runtime.
   - What deserves attention is the application's rule. The application may tell it as a fact, such
     as "Ana has not come for ten days", and this capability, when it is on, opens the work for it,
-    as [Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md#who-asks-and-for-what)
+    as Work and Requests
     says.
 - Offering to remind someone of a date that they mentioned, and repeating a reminder until they
-  confirm, belong to whoever uses [Reminders](../../jarvix-services/docs/reminders.spec.md), such
+  confirm, belong to whoever uses [Reminders](https://github.com/agentjarvix/jarvix-services/blob/main/docs/reminders.spec.md), such
   as Jarvix Assistant, which has both in its instructions.
 
 ## What the current Jarvix does
 
 This part describes the current Jarvix, and is copied with its tests. Where it differs from
-what is decided above, what is above wins. The [Parity list](../../jarvix-runtime/docs/parity.md) has each rule and
+what is decided above, what is above wins. The Parity list has each rule and
 its test.
 
 A Follow-up is a contact Jarvix starts itself at a scheduled moment. Any use case
@@ -51,7 +51,7 @@ A Follow-up is not a fixed text.
 
 Sources of Follow-ups:
 
-- **Reminder:** an alert of a [Reminder](../../jarvix-services/docs/reminders.spec.md).
+- **Reminder:** an alert of a [Reminder](https://github.com/agentjarvix/jarvix-services/blob/main/docs/reminders.spec.md).
 - **Check-in:** a dated fact Jarvix learned in conversation or Memory, as in
   "como foi a consulta?".
 - **Idle Case check:** an open Case without activity.
@@ -63,9 +63,9 @@ Sources of Follow-ups:
   conversation ends.
 
 The appointment confirmation is not a Follow-up: it is owned by
-[Provider Contact](../../jarvix-assistant/docs/product/provider-contact.spec.md), which wakes its Case at the lead time.
+Provider Contact, which wakes its Case at the lead time.
 
-[Agent Assistance](../../jarvix-assistant/docs/product/agent-assistance.spec.md) owns conversation, groups, Memory and
+Agent Assistance owns conversation, groups, Memory and
 the Temporal context; times below follow its timezone order.
 
 ### Rules

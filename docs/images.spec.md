@@ -11,9 +11,9 @@ Runtime answers with a ready image, such as a table or a chart, when it reads be
 text.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
+Capabilities.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -23,7 +23,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 ## What the current Jarvix does
 
 This part describes the current Jarvix, and is copied with its tests. Where it differs from
-what is decided above, what is above wins. The [Parity list](../../jarvix-runtime/docs/parity.md) has each rule and
+what is decided above, what is above wins. The Parity list has each rule and
 its test.
 
 Many chat channels cannot show rich text, tables or charts. WhatsApp is Jarvix's
@@ -34,8 +34,8 @@ or a status card, and sent in the conversation.
 Rendering belongs to **rich-reply**, an open-source project independent of Jarvix.
 This Specification owns that project's requirements as Jarvix needs them, and how
 Jarvix uses it. The project owns its own design, releases and documentation.
-[Agent Assistance](../../jarvix-assistant/docs/product/agent-assistance.spec.md) owns conversation and replies;
-[Channel Messages](../../jarvix-runtime/docs/channels/channel-messages.spec.md) owns outbound Media.
+Agent Assistance owns conversation and replies;
+Channel Messages owns outbound Media.
 
 ### Rules
 

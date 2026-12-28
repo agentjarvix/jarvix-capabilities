@@ -10,9 +10,9 @@ status: in_progress
 Runtime talks with someone to gather what the application needs to know.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
+Capabilities.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -23,7 +23,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
   short summary of what it noted, never a long text.
   - It returns the information without waiting for an OK of the summary. A correction that comes
     later goes to the application, as
-    [Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md#the-end) says.
+    Work and Requests says.
 - The application says which items are required. When the person does not know one of them or
   does not want to say it, Runtime explains what it is for, when the application said so, and asks
   once more. An item that is not required is left behind at the first refusal.
@@ -37,7 +37,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 
 ## The meeting that sets up an agent
 
-It comes after day 0, with the [Console](../../jarvix-console/docs/console.spec.md). It is
+It comes after day 0, with the Console. It is
 optional: whoever sets up an agent may talk with Jarvix instead of writing, as in a meeting. What it
 gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Interview also has to:
 
@@ -51,9 +51,9 @@ gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Inte
 - **Be a conversation by voice, like a video call,** with Jarvix present on the screen. The microphone
   stays open, and nobody presses a button to talk, as the user decided on 2026-12-26. Whoever prefers
   to write, or doesn't allow the microphone, writes. How the voice works belongs to the
-  [Web Channel](../../jarvix-runtime/docs/channels/web-channel.spec.md#voice).
+  Web Channel.
 
 ## From the current Jarvix
 
 Jarvix does not have it as a capability, and Jarvix Assistant turns it on. How a request says which data it wants back is in
-[Work and Requests](../../jarvix-runtime/docs/base/work-and-requests.spec.md).
+Work and Requests.

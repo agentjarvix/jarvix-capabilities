@@ -10,9 +10,9 @@ status: in_progress
 Runtime passes a conversation to someone of the team.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
+Capabilities.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -35,13 +35,13 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
   only in private, and only to whom the application named, because the list has other people's
   names. So whoever returns one by a message does it in private.
 - The conversation is returned as when the team writes by hand, as
-  [Conversation](../../jarvix-runtime/docs/base/conversation.spec.md#when-the-team-writes-by-hand)
+  Conversation
   says.
 
 ## From the current Jarvix
 
 Jarvix has no team to pass a conversation to, and does not have this capability (CASE-115). Jarvix
 Assistant turns it on, by the rule in
-[Migration from Jarvix](../../jarvix-runtime/docs/base/migration-from-jarvix.spec.md#where-each-part-goes).
+Migration from Jarvix.
 What happens when someone of the team types by hand is in
-[Conversation](../../jarvix-runtime/docs/base/conversation.spec.md#when-the-team-writes-by-hand).
+Conversation.

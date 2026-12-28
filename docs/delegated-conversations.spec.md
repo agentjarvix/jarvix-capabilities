@@ -10,9 +10,9 @@ status: in_progress
 Someone in a conversation asks Runtime to talk with another person.
 
 What every capability has in common, such as being turned on and off by each tenant, is in
-[Capabilities](../../jarvix-runtime/docs/base/capabilities.spec.md).
+Capabilities.
 
-Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runtime.spec.md) says.
+Only the user decides, as Jarvix Runtime says.
 
 ## Decided
 
@@ -27,7 +27,7 @@ Only the user decides, as [Jarvix Runtime](../../jarvix-runtime/docs/jarvix-runt
 ## What the current Jarvix does
 
 This part describes the current Jarvix, and is copied with its tests. Where it differs from
-what is decided above, what is above wins. The [Parity list](../../jarvix-runtime/docs/parity.md) has each rule and
+what is decided above, what is above wins. The Parity list has each rule and
 its test.
 
 Jarvix writes to someone on a Person's behalf on WhatsApp: it delivers what the
@@ -37,12 +37,12 @@ conversation Jarvix holds with someone on a Person's behalf shares: how Jarvix
 presents itself, which account sends, what it shares, what it may agree to, and
 where the replies go.
 
-[Provider Contact](../../jarvix-assistant/docs/product/provider-contact.spec.md) builds on it for Providers in a
+Provider Contact builds on it for Providers in a
 Case and adds only what is specific to them.
-[Agent Assistance](../../jarvix-assistant/docs/product/agent-assistance.spec.md#approvals-and-effects) owns which
+Agent Assistance owns which
 operations need the Person's approval.
-[Reminders](../../jarvix-services/docs/reminders.spec.md) owns Reminders and their alerts.
-The [WhatsApp Channel](../../jarvix-runtime/docs/channels/whatsapp-channel.spec.md) owns transport.
+[Reminders](https://github.com/agentjarvix/jarvix-services/blob/main/docs/reminders.spec.md) owns Reminders and their alerts.
+The WhatsApp Channel owns transport.
 
 ### Rules
 
@@ -89,7 +89,7 @@ The [WhatsApp Channel](../../jarvix-runtime/docs/channels/whatsapp-channel.spec.
 #### Shared by every conversation on a Person's behalf
 
 These rules hold for Delegated Conversations and for
-[Provider Contact](../../jarvix-assistant/docs/product/provider-contact.spec.md).
+Provider Contact.
 
 - Before writing to an address for the first time, Jarvix verifies on the Channel
   that it is registered. An unregistered address is not written to.
@@ -101,7 +101,7 @@ These rules hold for Delegated Conversations and for
   was asked goes in the next. A conversation already under way never gets a
   greeting or a presentation again.
 - Messages are short and natural, with Jarvix's
-  [personality](../../jarvix-assistant/docs/product/agent-assistance.spec.md#conversation), as a person writes on
+  personality, as a person writes on
   WhatsApp; several short messages in a row are fine.
 - Jarvix shares only what the current step needs. Audio is never forwarded; what
   Jarvix understood from it goes as text. The Person's phone goes only when the
@@ -110,7 +110,7 @@ These rules hold for Delegated Conversations and for
   price or condition on the Person's behalf beyond what the request authorized;
   otherwise it asks the Person and relays the answer. An operation that commits
   the Person follows
-  [Agent Assistance](../../jarvix-assistant/docs/product/agent-assistance.spec.md#approvals-and-effects).
+  Agent Assistance.
 - When the other side asks something, Jarvix answers from what the Person asked
   and the Person's memory when the answer may be shared. Otherwise it says it will
   confirm, asks the Person and relays the answer. It never invents an answer.
