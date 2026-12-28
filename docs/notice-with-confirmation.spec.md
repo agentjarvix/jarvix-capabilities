@@ -1,7 +1,7 @@
 ---
 id: 05327a41-710b-43ab-af3a-a86455a77158
 title: Notice with Confirmation
-status: in_progress
+status: done
 ---
 # Notice with Confirmation
 
