@@ -60,10 +60,6 @@ These nine come with Jarvix Runtime. An application turns them on; it does not i
 How an application turns them on and fills their settings is in
 [How capabilities work](https://agentjarvix.com/en/docs/capabilities-overview/).
 
-These Specifications describe capabilities that have no package in this repository:
-[Business Knowledge](docs/business-knowledge.spec.md), [Learning](docs/learning.spec.md),
-[Computer](docs/computer.spec.md) and [Acting in the World](docs/acting-in-the-world.spec.md).
-
 A document cited by name, without a link, belongs to Jarvix Runtime or to Jarvix Assistant, whose code is closed.
 
 ## What is in a package

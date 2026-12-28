@@ -39,7 +39,7 @@ Only the user decides, as Jarvix Runtime says.
 
 It comes after day 0, with the Console. It is
 optional: whoever sets up an agent may talk with Jarvix instead of writing, as in a meeting. What it
-gathers goes to [Business Knowledge](business-knowledge.spec.md). For that, Interview also has to:
+gathers becomes what the agent knows about the business. For that, Interview also has to:
 
 - **Come prepared.** When there was a study, Jarvix says what it understood and asks only about the
   rest.
