@@ -1,6 +1,6 @@
 {
   "name": "human-handover",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Passes a conversation to someone of the team, by the application's rule.",
   "extensions": {
     "com.agentjarvix": {

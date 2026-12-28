@@ -1,6 +1,6 @@
 {
   "name": "media-reading",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Listens to audio, sees photos and reads PDFs received in the conversation.",
   "extensions": {
     "com.agentjarvix": {

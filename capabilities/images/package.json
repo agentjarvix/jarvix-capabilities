@@ -1,11 +1,34 @@
 {
   "name": "@agentjarvix/capability-images",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Answers with a ready image, such as a table or a chart. A capability for Jarvix, the AI agent runtime that gets things done with people on WhatsApp, Telegram, Teams, Slack and Discord.",
+  "keywords": [
+    "jarvix",
+    "jarvix-capability",
+    "ai-agent",
+    "ai-agents",
+    "agent-plugin",
+    "agent-skill",
+    "agent-runtime",
+    "agentic-ai",
+    "typescript",
+    "whatsapp",
+    "conversational-ai",
+    "llm",
+    "image-generation",
+    "charts",
+    "tables"
+  ],
+  "homepage": "https://agentjarvix.com/en/capabilities/",
+  "bugs": {
+    "url": "https://github.com/agentjarvix/community/issues/new?template=bug-report.yml"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
     "directory": "capabilities/images"
   },
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {
@@ -29,14 +52,15 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz",
+    "@agentjarvix/sdk": "0.2.0",
     "@mastra/core": "1.91.0"
   },
   "peerDependencies": {
-    "@agentjarvix/sdk": "0.1.0",
+    "@agentjarvix/sdk": "0.2.0",
     "@mastra/core": "1.91.0"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
   }
 }

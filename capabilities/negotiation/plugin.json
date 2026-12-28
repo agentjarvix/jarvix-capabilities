@@ -1,6 +1,6 @@
 {
   "name": "negotiation",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Closes something with the other side without asking again, within the limits.",
   "extensions": {
     "com.agentjarvix": {

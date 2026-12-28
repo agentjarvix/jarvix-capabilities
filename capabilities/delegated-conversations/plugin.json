@@ -1,6 +1,6 @@
 {
   "name": "delegated-conversations",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Talks with someone else at a person's request, and brings the result back.",
   "extensions": {
     "com.agentjarvix": {

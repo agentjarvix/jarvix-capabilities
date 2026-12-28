@@ -4,3 +4,6 @@ packages:
 allowBuilds:
   dprint: true
   unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - '@agentjarvix/sdk@0.2.0'

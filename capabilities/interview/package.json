@@ -1,11 +1,34 @@
 {
   "name": "@agentjarvix/capability-interview",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Talks with a person to gather the information that was asked for. A capability for Jarvix, the AI agent runtime that gets things done with people on WhatsApp, Telegram, Teams, Slack and Discord.",
+  "keywords": [
+    "jarvix",
+    "jarvix-capability",
+    "ai-agent",
+    "ai-agents",
+    "agent-plugin",
+    "agent-skill",
+    "agent-runtime",
+    "agentic-ai",
+    "typescript",
+    "whatsapp",
+    "conversational-ai",
+    "llm",
+    "interview",
+    "data-collection",
+    "forms"
+  ],
+  "homepage": "https://agentjarvix.com/en/capabilities/",
+  "bugs": {
+    "url": "https://github.com/agentjarvix/community/issues/new?template=bug-report.yml"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
     "directory": "capabilities/interview"
   },
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     "./plugin.json": "./plugin.json"
@@ -18,10 +41,11 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@agentjarvix/sdk": "file:../../vendor/agentjarvix-sdk-0.1.0-cf741a2.tgz",
+    "@agentjarvix/sdk": "0.2.0",
     "@mastra/core": "1.91.0"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
   }
 }

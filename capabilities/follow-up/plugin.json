@@ -1,6 +1,6 @@
 {
   "name": "follow-up",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Insists when the person does not answer, and notices what needs attention.",
   "extensions": {
     "com.agentjarvix": {

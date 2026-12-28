@@ -1,6 +1,6 @@
 {
   "name": "web-search",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Looks something up on the internet during a conversation.",
   "extensions": {
     "com.agentjarvix": {
