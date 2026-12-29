@@ -466,6 +466,19 @@ describe("insisting", () =>
     expect(answers[3]).toContain("PARTICIPANTS_UNRESPONSIVE");
   });
 
+  it.each([1, 3, 5])(
+    "stops at the number that the application set: %i more after the first",
+    async (maximumAttempts) =>
+    {
+      const base = new Base();
+      const set = caseRun("operation:0", { settings: { maximumAttempts } });
+      expect(await base.capability.beforeSend?.(send(maximumAttempts), set)).toBeNull();
+      const refused = await base.capability.beforeSend?.(send(maximumAttempts + 1), set);
+      expect(refused).toContain(`got ${String(maximumAttempts + 1)} messages without answering`);
+      expect(refused).toContain("Do not write to them again");
+    },
+  );
+
   it("looks at the participant again after the pace, with one timer waiting, of the work alone", async () =>
   {
     const base = new Base();
