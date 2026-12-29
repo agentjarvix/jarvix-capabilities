@@ -426,7 +426,7 @@ export async function insist(
   {
     return `This participant got ${
       String(send.unanswered)
-    } messages without answering, which is the limit, so nothing was sent. Do not write to them again. Go on with the others; when nobody is left, end the Case as failed with the reason PARTICIPANTS_UNRESPONSIVE.`;
+    } messages without answering, which is the limit, so nothing was sent. Do not write to them again. Go on with the others; when nobody is left, end the Case as failed with the reason PARTICIPANTS_UNRESPONSIVE. When a person asked for it, and not an application, tell them who did not answer before you end it, unless you already did.`;
   }
   if (intervalMinutes === undefined) return null;
   const dueAt = new Date(now().getTime() + intervalMinutes * 60_000).toISOString();

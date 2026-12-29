@@ -464,6 +464,9 @@ describe("insisting", () =>
     }
     expect(answers.slice(0, 3)).toEqual([null, null, null]);
     expect(answers[3]).toContain("PARTICIPANTS_UNRESPONSIVE");
+    expect(answers[3]).toContain(
+      "When a person asked for it, and not an application, tell them who did not answer before you end it, unless you already did.",
+    );
   });
 
   it.each([1, 3, 5])(
