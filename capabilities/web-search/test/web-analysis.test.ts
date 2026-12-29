@@ -83,6 +83,27 @@ it("instructs the model to clarify homonyms and returns its simulated question",
   expect(result.sourceUrls).toEqual(["https://example.org/doctor", "https://example.org/musician"]);
 });
 
+it("instructs the model to state only what the sources say, and to say when they do not answer", async () =>
+{
+  const summary = "The page does not say what to give.";
+  const doStream = vi.fn<LanguageModelV3["doStream"]>().mockResolvedValue(
+    modelOutput(JSON.stringify({ summary, sourceIndexes: [0] })),
+  );
+  const analysis = new WebAnalysis(withUnusedFallback({ model: { doStream }, providerOptions: {} }));
+  const sources = [{ url: "https://example.org/gifts", excerpt: "Gift ideas", pageText: null }];
+  expect(await analysis.analyze("What should I give?", sources, 100, 1000))
+    .toEqual({ summary, sourceUrls: ["https://example.org/gifts"] });
+  const instructions = doStream.mock.calls[0]?.[0].prompt[0]?.content;
+  expect(instructions).toContain("State only what the sources say.");
+  // The output needs at least one index, so a page without the answer still counts as read.
+  expect(instructions).toContain(
+    "If they say little or do not answer the question, say so in the summary and give the indexes of the sources you read.",
+  );
+  expect(instructions).toContain(
+    "Never add examples, names, prices or suggestions that are not in them.",
+  );
+});
+
 it("rejects a hallucinated source index without exposing content in errors", async () =>
 {
   const doStream = vi.fn<LanguageModelV3["doStream"]>().mockResolvedValue(
