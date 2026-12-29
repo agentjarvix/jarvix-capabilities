@@ -26,6 +26,8 @@ Only the user decides, as Jarvix Runtime says.
   for more.
 - The limit is on how many messages, not on the time between them: the pace is what normally
   happens, and not a promise.
+- The limit holds where Follow-up is on and takes part. Work opened by Delegated Conversations has
+  no limit yet.
 - At the limit, Runtime stops writing to that person, and the work goes on with the others. When
   nobody is left, it ends as not achieved, and the person who asked for it is told before it ends.
 - Without a pace set, the model decides from the urgency, as Jarvix does with providers.
