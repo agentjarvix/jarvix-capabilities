@@ -22,6 +22,7 @@ describe("the package", () =>
     expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(runtime.runs));
     expect(runtime.wakes).toEqual([{ on: "MESSAGE", scope: "ANY" }]);
     expect(runtime.modelAliases).toEqual([]);
+    expect(runtime.needsWork).toBe(false);
   });
 
   it.each([

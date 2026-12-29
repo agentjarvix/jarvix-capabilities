@@ -28,6 +28,7 @@ describe("the package", () =>
   {
     expect(runtime.requires).toEqual(["follow-up"]);
     expect(runtime.modelAliases).toEqual(["decision"]);
+    expect(runtime.needsWork).toBe(true);
     expect(runtime.wakes).toEqual([{ on: "TIMER" }]);
     expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(runtime.runs));
   });

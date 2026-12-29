@@ -6,6 +6,7 @@
     "com.agentjarvix": {
       "kind": "CORE",
       "entry": "./dist/index.js",
+      "needsWork": true,
       "closesWithinLimits": true,
       "settings": {
         "type": "object",

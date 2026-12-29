@@ -27,6 +27,7 @@ describe("the package", () =>
   it("opens works of its own, and calls no model", () =>
   {
     expect(runtime.opensWork).toBe(true);
+    expect(runtime.needsWork).toBe(true);
     expect(runtime.runs).toEqual({ conversation: ["CONVERSATION"], work: ["WORK"] });
     expect(readdirSync(new URL("../skills", import.meta.url))).toEqual(Object.keys(runtime.runs));
     expect(runtime.modelAliases).toEqual([]);

@@ -5,6 +5,7 @@
   "extensions": {
     "com.agentjarvix": {
       "kind": "CORE",
+      "needsWork": true,
       "runs": {
         "work": [
           "WORK"

@@ -84,7 +84,11 @@ async function render(capability: RuntimeCapability, turn: CapabilityRun): Promi
 it("declares a valid manifest, with the font and the colors as its settings", () =>
 {
   const parsed: CapabilityManifest = CapabilityManifestSchema.parse(manifest);
-  expect(parsed.extensions[runtimeExtensionKey]).toMatchObject({ kind: "CORE", modelAliases: [] });
+  expect(parsed.extensions[runtimeExtensionKey]).toMatchObject({
+    kind: "CORE",
+    modelAliases: [],
+    needsWork: false,
+  });
   expect(Object.keys(manifest.extensions[runtimeExtensionKey].settings.properties)).toEqual([
     "font",
     "colors",

@@ -16,6 +16,7 @@ describe("the interview package", () =>
     expect(runtime.kind).toBe("CORE");
     expect(runtime.entry).toBeUndefined();
     expect(runtime.requires).toEqual([]);
+    expect(runtime.needsWork).toBe(true);
   });
 
   it("brings each text that its manifest gives to a run, and only to the runs of a work", () =>

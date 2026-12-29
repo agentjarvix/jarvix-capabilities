@@ -45,6 +45,7 @@ describe("the negotiation package", () =>
   {
     expect(runtime.closesWithinLimits).toBe(true);
     expect(runtime.joinsOpenedWork).toBe(true);
+    expect(runtime.needsWork).toBe(true);
     expect(runtime.modelAliases).toEqual([]);
   });
 

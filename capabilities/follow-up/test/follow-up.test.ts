@@ -49,6 +49,11 @@ it("stays out of a work that a capability opened, such as a message to someone: 
   expect(runtimeManifest().joinsOpenedWork).toBe(false);
 });
 
+it("needs work, so it stays out while the work of the tenant is off", () =>
+{
+  expect(runtimeManifest().needsWork).toBe(true);
+});
+
 it("opens a work for each fact that the application sends", async () =>
 {
   const { capability } = new Base();

@@ -49,8 +49,10 @@ afterEach(() => vi.restoreAllMocks());
 
 it("declares a valid manifest", () =>
 {
-  expect(CapabilityManifestSchema.parse(manifest).extensions[runtimeExtensionKey].modelAliases)
-    .toEqual(["audio", "photos"]);
+  expect(CapabilityManifestSchema.parse(manifest).extensions[runtimeExtensionKey]).toMatchObject({
+    modelAliases: ["audio", "photos"],
+    needsWork: false,
+  });
 });
 
 it("reads an audio and a photo with the application's account and model of each one", async () =>

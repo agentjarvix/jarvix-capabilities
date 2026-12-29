@@ -46,6 +46,7 @@ it("declares a valid manifest", () =>
   expect(CapabilityManifestSchema.parse(manifest).extensions[runtimeExtensionKey]).toMatchObject({
     kind: "CORE",
     modelAliases: ["web-analysis"],
+    needsWork: false,
   });
 });
 
