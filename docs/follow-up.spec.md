@@ -21,8 +21,13 @@ Only the user decides, as Jarvix Runtime says.
   and when it gives up is configured in the capability.
 - The limit of insistence does not count the first message: a limit of 2 is one message and two
   more. Insisting follows the hours of the tenant, unless the request is valid outside them.
+- Without a choice, the limit is 3: the first message and at most three more until the person
+  answers. An application may set another number. A rule written in words may ask for less, never
+  for more.
+- The limit is on how many messages, not on the time between them: the pace is what normally
+  happens, and not a promise.
 - At the limit, Runtime stops writing to that person, and the work goes on with the others. When
-  nobody is left, it ends as not achieved.
+  nobody is left, it ends as not achieved, and the person who asked for it is told before it ends.
 - Without a pace set, the model decides from the urgency, as Jarvix does with providers.
 - The tenant sets the normal pace of insistence, and a request may change its own.
 - How many messages that nobody asked for a person or a group may get in a day is a setting of
