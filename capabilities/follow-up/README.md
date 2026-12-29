@@ -13,7 +13,7 @@ the AI agent runtime that gets things done with people on WhatsApp, Telegram, Te
 | Setting | What it does |
 |---|---|
 | `intervalMinutes` | How long it waits before it insists. Without it, the model decides from the urgency |
-| `maximumAttempts` | How many times it insists after the first message |
+| `maximumAttempts` | How many times it insists after the first message. It is 3 by default |
 | `unrequestedDailyLimit` | How many messages that nobody asked for a person or a group may get in a day. It is 2 by default |
 
 ## More

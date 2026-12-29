@@ -19,6 +19,7 @@
           "maximumAttempts": {
             "type": "integer",
             "minimum": 1,
+            "default": 3,
             "description": "How many times it insists after the first message."
           },
           "unrequestedDailyLimit": {

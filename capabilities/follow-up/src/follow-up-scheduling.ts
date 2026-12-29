@@ -403,7 +403,8 @@ async function scheduleCheckIn(
 /** The pace of insistence and the daily limit, as the application, the tenant or the request set them. */
 export const FollowUpSettingsSchema = z.object({
   intervalMinutes: z.int().positive().optional(),
-  maximumAttempts: z.int().positive().optional(),
+  /** How many messages one person gets after the first without answering. */
+  maximumAttempts: z.int().positive().default(3),
   /** At most this many unrequested Follow-ups reach one audience per local day. */
   unrequestedDailyLimit: z.int().nonnegative().default(2),
 });
@@ -422,7 +423,7 @@ export async function insist(
 ): Promise<string | null>
 {
   const { intervalMinutes, maximumAttempts } = FollowUpSettingsSchema.parse(run.settings);
-  if (maximumAttempts !== undefined && send.unanswered > maximumAttempts)
+  if (send.unanswered > maximumAttempts)
   {
     return `This participant got ${
       String(send.unanswered)

@@ -7,6 +7,7 @@ import {
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { FollowUpSettingsSchema } from "../src/follow-up-scheduling.ts";
 import {
   Base,
   caseId,
@@ -469,6 +470,27 @@ describe("insisting", () =>
     );
   });
 
+  it.each([{}, { intervalMinutes: 60 }])(
+    "stops after three more when the application set no number: %j",
+    async (settings) =>
+    {
+      const base = new Base();
+      const unset = caseRun("operation:0", { settings });
+      expect(await base.capability.beforeSend?.(send(3), unset)).toBeNull();
+      expect(await base.capability.beforeSend?.(send(4), unset)).toContain(
+        "got 4 messages without answering",
+      );
+    },
+  );
+
+  it("takes from its code the defaults that its manifest tells the application, and has none for the pace", () =>
+  {
+    const filled = {};
+    new Ajv2020({ useDefaults: true }).validate(runtimeManifest().settings ?? false, filled);
+    expect(filled).toEqual({ maximumAttempts: 3, unrequestedDailyLimit: 2 });
+    expect(FollowUpSettingsSchema.parse({})).toEqual(filled);
+  });
+
   it.each([1, 3, 5])(
     "stops at the number that the application set: %i more after the first",
     async (maximumAttempts) =>
@@ -566,7 +588,7 @@ describe("insisting", () =>
   it("schedules nothing without a pace", async () =>
   {
     const base = new Base();
-    expect(await base.capability.beforeSend?.(send(9), caseRun())).toBeNull();
+    expect(await base.capability.beforeSend?.(send(3), caseRun())).toBeNull();
     expect(base.timers).toEqual([]);
   });
 });
