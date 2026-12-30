@@ -29,7 +29,10 @@ const ScheduleOutputSchema = z.strictObject({
     "NO_AUDIENCE",
     "STOPPED_SUBJECT",
     "ALREADY_SCHEDULED",
+    "UNKNOWN_INDEX",
   ]).optional(),
+  /** How many earlier Follow-ups the new date took the place of. */
+  replaced: z.int().positive().optional(),
   scheduledDueAt: z.iso.datetime({ offset: true }).optional(),
   scheduledContext: z.string().optional(),
   stoppedSubjects: z.array(z.string()).readonly().optional(),
@@ -38,7 +41,14 @@ const ScheduleOutputSchema = z.strictObject({
 export const CaseCommitmentInputSchema = z.strictObject({
   dueAt: z.iso.datetime({ offset: true }).describe("The exact moment, with its UTC offset."),
   context: ContextSchema,
+  replaces: z.array(z.int().min(0)).max(maximumScheduledFollowUps).describe(
+    "The index, in this Case's scheduledFollowUps list, of each earlier Follow-up that no longer holds because the person changed the date of this same matter, its idle check included. Empty when the date of nothing changed. Never one about something else.",
+  ),
 });
+
+/** The IDs of the Case's Follow-ups in the order the model saw them: the index is the position. */
+export const caseFollowUpIndexKey = "follow-up.case-index";
+const CaseFollowUpIndexSchema = z.array(z.uuidv7()).readonly();
 
 export const IdleCheckInputSchema = z.strictObject({
   dueAt: z.iso.datetime({ offset: true }).describe(
@@ -115,7 +125,7 @@ export function createCaseFollowUpTools(
     case_schedule_follow_up: createTool({
       id: "case_schedule_follow_up",
       description:
-        "Schedule a Follow-up for something this Case's message tells the Person you will do at a given time, as in \"te aviso amanhã\". Use it once for each such commitment, right when you make it, with the exact moment. It is delivered at that moment even outside the usual hours, and you write the message then from the context you give. When this Case already has a scheduled commitment due on that same calendar day, in the person's timezone, nothing is scheduled and the one already scheduled is returned: that commitment is the same, whatever its wording.",
+        "Schedule a Follow-up for something this Case's message tells the Person you will do at a given time, as in \"te aviso amanhã\". Use it once for each such commitment, right when you make it, with the exact moment. It is delivered at that moment even outside the usual hours, and you write the message then from the context you give. When this Case already has a scheduled commitment due on that same calendar day, in the person's timezone, nothing is scheduled and the one already scheduled is returned: that commitment is the same, whatever its wording. When the person puts something off or changes its date, give in replaces the indexes of the Follow-ups made for the earlier date: they are cancelled and never delivered. One about something else in this Case stays, so leave it out.",
       inputSchema: CaseCommitmentInputSchema,
       outputSchema: ScheduleOutputSchema,
       async execute(input, context)
@@ -127,12 +137,20 @@ export function createCaseFollowUpTools(
         {
           return { scheduled: false, reason: "NOT_IN_THE_FUTURE" as const };
         }
+        const listed = CaseFollowUpIndexSchema.parse(run.requestContext.get(caseFollowUpIndexKey) ?? []);
+        const replaced = new Set<string>();
+        for (const index of input.replaces)
+        {
+          const timerId = listed[index];
+          if (timerId === undefined) return { scheduled: false, reason: "UNKNOWN_INDEX" as const };
+          replaced.add(timerId);
+        }
         const dueDate = localDate(new Date(input.dueAt), run.timeZone);
         // Each activation of the Case has its own idempotency key, so a Case woken again would schedule the same
         // commitment again: the commitment already scheduled for that day is the same one.
         const scheduledNow = await timers.listPending(binding, maximumScheduledFollowUps, run.requestContext);
         const existing = scheduledNow.find((entry) =>
-          sourceOf(entry) === "CASE" && entry.workId === binding.work.workId
+          sourceOf(entry) === "CASE" && entry.workId === binding.work.workId && !replaced.has(entry.timerId)
           && localDate(new Date(entry.dueAt), run.timeZone) === dueDate
         );
         if (existing !== undefined)
@@ -142,9 +160,10 @@ export function createCaseFollowUpTools(
             reason: "ALREADY_SCHEDULED" as const,
             scheduledDueAt: existing.dueAt,
             scheduledContext: existing.context,
+            ...await replace(timers, run, replaced),
           };
         }
-        await schedule(timers, run, binding, {
+        const { timer } = await schedule(timers, run, binding, {
           source: "CASE",
           requested: true,
           relevance: 1,
@@ -152,7 +171,9 @@ export function createCaseFollowUpTools(
           context: input.context,
           idempotencyKey: `case:${binding.operationId}:${digest(input.dueAt, input.context)}`,
         });
-        return { scheduled: true };
+        // The same call made again finds its own Follow-up in the list, which stays.
+        replaced.delete(timer.timerId);
+        return { scheduled: true, ...await replace(timers, run, replaced) };
       },
     }),
     case_schedule_idle_check: createTool({
@@ -196,6 +217,25 @@ export function createCaseFollowUpTools(
       },
     }),
   };
+}
+
+interface Replaced
+{
+  readonly replaced?: number;
+}
+
+/** Cancels the Follow-ups that a new date took the place of, once the new one is scheduled. */
+async function replace(
+  timers: CapabilityTimers,
+  run: CapabilityRun,
+  timerIds: ReadonlySet<string>,
+): Promise<Replaced>
+{
+  const cancelled = await Promise.all(
+    [...timerIds].map((timerId) => timers.cancel(timerId, run.requestContext)),
+  );
+  const replaced = cancelled.filter(Boolean).length;
+  return replaced === 0 ? {} : { replaced };
 }
 
 interface ScheduleValues extends Pick<FollowUpTimer, "requested" | "relevance">

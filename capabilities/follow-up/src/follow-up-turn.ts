@@ -7,7 +7,7 @@ import type {
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
 import { FollowUpTimerSchema } from "./follow-up-policy.ts";
-import { sourceOf, workBinding } from "./follow-up-scheduling.ts";
+import { caseFollowUpIndexKey, sourceOf, workBinding } from "./follow-up-scheduling.ts";
 import { readStoppedSubjects, resumeSubject, stopSubject } from "./stopped-subjects.ts";
 
 /** The Follow-up IDs of this turn's list, in the order the model saw them: its index is the position. */
@@ -29,7 +29,10 @@ async function projectFollowUps(timers: CapabilityTimers, run: CapabilityRun): P
   return listed.map((followUp, index) => ({ index, summary: followUp.context, dueAt: followUp.dueAt }));
 }
 
-/** The scheduled Follow-ups of one Case, from the audience it is worked for, so a commitment is never scheduled twice. */
+/**
+ * The scheduled Follow-ups of one Case, from the audience it is worked for, so a commitment is never scheduled
+ * twice, in an order that is retained so a new date replaces the ones it points to.
+ */
 async function projectCaseFollowUps(
   timers: CapabilityTimers,
   run: CapabilityRun,
@@ -37,9 +40,16 @@ async function projectCaseFollowUps(
 {
   const binding = workBinding(run);
   if (binding === null) return [];
-  const scheduled = await timers.listPending(binding, maximumCaseFollowUps, run.requestContext);
-  return scheduled.filter((followUp) => followUp.workId === binding.work.workId)
-    .map((followUp) => ({ source: sourceOf(followUp), dueAt: followUp.dueAt, context: followUp.context }));
+  const scheduled = (await timers.listPending(binding, maximumCaseFollowUps, run.requestContext))
+    .filter((followUp) => followUp.workId === binding.work.workId);
+  run.requestContext.set(caseFollowUpIndexKey, scheduled.map((followUp) => followUp.timerId));
+  return scheduled
+    .map((followUp, index) => ({
+      index,
+      source: sourceOf(followUp),
+      dueAt: followUp.dueAt,
+      context: followUp.context,
+    }));
 }
 
 /** What the model sees of the Follow-ups in the turn's state. */

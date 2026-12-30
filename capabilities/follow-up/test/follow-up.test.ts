@@ -58,7 +58,11 @@ it("opens a work for each fact that the application sends", async () =>
   expect(runtimeManifest().wakes).toContainEqual({ on: "APPLICATION_FACT" });
 });
 
-const commitment = { dueAt: "2026-12-02T09:00:00-03:00", context: "Tell whether the plumber answered" };
+const commitment = {
+  dueAt: "2026-12-02T09:00:00-03:00",
+  context: "Tell whether the plumber answered",
+  replaces: [],
+};
 const idleCheck = {
   dueAt: "2026-12-04T15:00:00Z",
   context: "Ask whether it still needs help",
@@ -104,7 +108,11 @@ describe("case_schedule_follow_up", () =>
   {
     const base = new Base();
     await base.call(caseRun(), "case_schedule_follow_up", commitment);
-    const again = { dueAt: "2026-12-02T14:00:00Z", context: "Update the Person on any plumber answer" };
+    const again = {
+      dueAt: "2026-12-02T14:00:00Z",
+      context: "Update the Person on any plumber answer",
+      replaces: [],
+    };
     expect(await base.call(caseRun("operation:1"), "case_schedule_follow_up", again)).toEqual({
       scheduled: false,
       reason: "ALREADY_SCHEDULED",
@@ -115,6 +123,56 @@ describe("case_schedule_follow_up", () =>
     expect(await base.call(caseRun("operation:1"), "case_schedule_follow_up", another)).toEqual({
       scheduled: true,
     });
+  });
+
+  it("takes the place of the earlier ones that a new date replaces, and leaves the commitment about something else", async () =>
+  {
+    const base = new Base();
+    const elsewhere = { dueAt: "2026-12-03T12:00:00Z", context: "Send the painter's quote", replaces: [] };
+    const pending = () =>
+      base.timers.filter(({ status }) => status === "PENDING").map(({ context }) => context);
+    await base.call(caseRun(), "case_schedule_idle_check", idleCheck);
+    await base.call(caseRun(), "case_schedule_follow_up", commitment);
+    await base.call(caseRun(), "case_schedule_follow_up", elsewhere);
+    const run = caseRun("operation:1");
+    expect(await base.capability.context?.(run)).toMatchObject({
+      scheduledFollowUps: [{ index: 0, source: "IDLE_CASE" }, { index: 1 }, { index: 2 }],
+    });
+    const postponed = { dueAt: "2027-01-04T13:00:00Z", context: "Go back to the plumber", replaces: [0, 1] };
+    expect(await base.call(run, "case_schedule_follow_up", postponed)).toEqual({
+      scheduled: true,
+      replaced: 2,
+    });
+    expect(pending()).toEqual([elsewhere.context, postponed.context]);
+  });
+
+  it("changes the hour of a commitment on the same day, and refuses an index that the Case did not list", async () =>
+  {
+    const base = new Base();
+    await base.call(caseRun(), "case_schedule_follow_up", commitment);
+    const run = caseRun("operation:1");
+    await base.capability.context?.(run);
+    const later = { ...commitment, dueAt: "2026-12-02T20:00:00Z" };
+    expect(await base.call(run, "case_schedule_follow_up", { ...later, replaces: [1] }))
+      .toEqual({ scheduled: false, reason: "UNKNOWN_INDEX" });
+    expect(base.timers.map(({ status }) => status)).toEqual(["PENDING"]);
+    expect(await base.call(run, "case_schedule_follow_up", { ...later, replaces: [0] }))
+      .toEqual({ scheduled: true, replaced: 1 });
+    expect(base.timers.map(({ status }) => status)).toEqual(["CANCELLED", "PENDING"]);
+  });
+
+  it("cancels the earlier date also when the new one was already scheduled, and keeps the new one in a repeated call", async () =>
+  {
+    const base = new Base();
+    const newDate = { ...commitment, dueAt: "2027-01-04T13:00:00Z" };
+    await base.call(caseRun("operation:0"), "case_schedule_follow_up", commitment);
+    await base.call(caseRun("operation:1"), "case_schedule_follow_up", newDate);
+    const run = caseRun("operation:1");
+    await base.capability.context?.(run);
+    expect(await base.call(run, "case_schedule_follow_up", { ...newDate, replaces: [0] }))
+      .toMatchObject({ scheduled: false, reason: "ALREADY_SCHEDULED", replaced: 1 });
+    await base.call(run, "case_schedule_follow_up", { ...newDate, replaces: [1] });
+    expect(base.timers.map(({ status }) => status)).toEqual(["CANCELLED", "PENDING"]);
   });
 
   it("refuses a moment that is not in the future", async () =>
@@ -249,7 +307,14 @@ describe("the Follow-ups in a turn", () =>
     base.add({ context: "Another" });
     await base.call(caseRun(), "case_schedule_follow_up", commitment);
     expect(await base.capability.context?.(caseRun()))
-      .toEqual({ scheduledFollowUps: [{ source: "CASE", ...commitment }] });
+      .toEqual({
+        scheduledFollowUps: [{
+          index: 0,
+          source: "CASE",
+          dueAt: commitment.dueAt,
+          context: commitment.context,
+        }],
+      });
   });
 });
 
