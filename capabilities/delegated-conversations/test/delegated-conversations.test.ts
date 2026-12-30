@@ -144,15 +144,10 @@ describe("delegate_conversation", () =>
     expect(base.openWork).not.toHaveBeenCalled();
   });
 
-  it("gives the model the reason of a refusal", async () =>
+  it.each(["NAME_UNKNOWN", "NOT_ALLOWED"] as const)("gives the model the refusal %s", async (reason) =>
   {
     const base = new Base();
-    const refused = {
-      status: "REFUSED",
-      reason: "NAME_UNKNOWN",
-      recipientName: null,
-      detail: "Ask the person their name first.",
-    } as const;
+    const refused = { status: "REFUSED", reason, recipientName: null, detail: "What to tell them." } as const;
     base.openWork.mockResolvedValue(refused);
     const recipient = { ...nobody, contactCard: 0 };
     expect(await base.call(conversationRun(), "delegate_conversation", { recipient, request }))
@@ -238,17 +233,17 @@ describe("add_participant", () =>
       .toContain("or the contactReference a tool gave");
   });
 
-  it("gives the model the refusal of a reference that the person does not reach", async () =>
+  it.each(["INDETERMINATE", "NOT_ALLOWED"] as const)("gives the model the refusal %s", async (reason) =>
   {
     const base = new Base();
     base.addParticipant.mockResolvedValue({
       status: "REFUSED",
-      reason: "INDETERMINATE",
+      reason,
       recipientName: null,
       detail: "Nobody was added.",
     });
     expect(await base.call(workRun(), "add_participant", { ...provider, phone: null, contactId: "made-up" }))
-      .toEqual({ status: "REFUSED", reason: "INDETERMINATE", detail: "Nobody was added." });
+      .toEqual({ status: "REFUSED", reason, detail: "Nobody was added." });
   });
 
   it("adds nobody without exactly one contact", async () =>

@@ -23,7 +23,7 @@ const DelegateConversationInputSchema = z.strictObject({
 });
 const DelegateConversationResultSchema = z.strictObject({
   status: z.enum(["STARTED", "REFUSED"]),
-  reason: z.enum(["NAME_UNKNOWN", "UNREGISTERED", "INDETERMINATE", "WORK_LIMIT"]).nullable(),
+  reason: z.enum(["NAME_UNKNOWN", "UNREGISTERED", "INDETERMINATE", "WORK_LIMIT", "NOT_ALLOWED"]).nullable(),
   recipientName: z.string().nullable(),
   detail: z.string(),
 });
@@ -57,7 +57,7 @@ export function createDelegateConversationTool(
     delegate_conversation: createTool({
       id: "delegate_conversation",
       description:
-        "When the person asks you to tell someone something or settle something with them on WhatsApp, such as \"avisa o Heitor que a reunião mudou\": you write to that person as the requester's assistant and later tell the requester the result or ask what you need. STARTED: the conversation begins right after this reply; say only that you will let them know, never that the message went. REFUSED with NAME_UNKNOWN: ask the person's own name first. UNREGISTERED: that telephone is not on WhatsApp. INDETERMINATE and WORK_LIMIT: follow the detail.",
+        "When the person asks you to tell someone something or settle something with them on WhatsApp, such as \"avisa o Heitor que a reunião mudou\": you write to that person as the requester's assistant and later tell the requester the result or ask what you need. STARTED: the conversation begins right after this reply; say only that you will let them know, never that the message went. REFUSED with NAME_UNKNOWN: ask the person's own name first. UNREGISTERED: that telephone is not on WhatsApp. INDETERMINATE, WORK_LIMIT and NOT_ALLOWED: follow the detail.",
       inputSchema: DelegateConversationInputSchema,
       outputSchema: DelegateConversationResultSchema,
       async execute({ recipient, request }, { abortSignal }): Promise<DelegateConversationResult>

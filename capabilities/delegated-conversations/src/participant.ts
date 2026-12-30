@@ -21,7 +21,7 @@ const AddParticipantOutputSchema = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("ADDED"), participantReference: z.string() }),
   z.strictObject({
     status: z.literal("REFUSED"),
-    reason: z.enum(["NAME_UNKNOWN", "UNREGISTERED", "INDETERMINATE", "WORK_LIMIT"]),
+    reason: z.enum(["NAME_UNKNOWN", "UNREGISTERED", "INDETERMINATE", "WORK_LIMIT", "NOT_ALLOWED"]),
     detail: z.string(),
   }),
 ]);
