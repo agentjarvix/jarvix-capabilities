@@ -73,7 +73,10 @@ const checkIn = {
   dueAt: "2026-12-13T12:00:00Z",
   context: "Ask how the appointment on the 12th went",
   relevance: 0.7,
+  askedPlace: null,
 };
+const toPrivate = { ...checkIn, askedPlace: "PRIVATE" };
+const toGroup = { ...checkIn, askedPlace: "GROUP" };
 
 describe("case_schedule_follow_up", () =>
 {
@@ -220,15 +223,106 @@ describe("the idle check", () =>
 
 describe("schedule_check_in", () =>
 {
-  it("goes to the acting Person, even when asked in a Group", async () =>
+  const inPrivate = { personId, ownerGroupId: null, conversationId: null };
+  const inTheGroup = { personId: null, ownerGroupId: groupId, conversationId };
+  const waiting = (base: Base) => base.timers.filter(({ status }) => status === "PENDING");
+
+  it("goes where the fact was told, and in private when the Person asks for it in the Group", async () =>
+  {
+    const settings = { source: "CHECK_IN", requested: false, relevance: 0.7, subject: "Consulta" };
+    for (
+      const [run, input, place] of [
+        [conversationRun(), checkIn, inPrivate],
+        [conversationRun(), toPrivate, inPrivate],
+        [groupRun(), checkIn, inTheGroup],
+        [groupRun(), toGroup, inTheGroup],
+        [groupRun(), toPrivate, inPrivate],
+      ] as const
+    )
+    {
+      const base = new Base();
+      expect(await base.call(run, "schedule_check_in", input)).toEqual({ scheduled: true });
+      expect(base.timers).toMatchObject([{ ...place, settings }]);
+    }
+  });
+
+  it("changes place when the Person asks, in both directions and back again, with one waiting", async () =>
   {
     const base = new Base();
-    expect(await base.call(groupRun(), "schedule_check_in", checkIn)).toEqual({ scheduled: true });
-    expect(base.timers).toMatchObject([{
-      personId,
-      ownerGroupId: null,
-      settings: { source: "CHECK_IN", requested: false, relevance: 0.7, subject: "Consulta" },
-    }]);
+    await base.call(groupRun(), "schedule_check_in", checkIn);
+    for (
+      const [run, input, place] of [
+        [groupRun(), toPrivate, inPrivate],
+        [groupRun(), toGroup, inTheGroup],
+        [conversationRun(), toPrivate, inPrivate],
+        [groupRun(), toGroup, inTheGroup],
+      ] as const
+    )
+    {
+      expect(await base.call(run, "schedule_check_in", input)).toEqual({ scheduled: true, moved: true });
+      expect(waiting(base)).toMatchObject([place]);
+    }
+    expect(base.timers).toHaveLength(5);
+  });
+
+  it("stays where it is when the Person only mentions it in another place, without repeating what it says", async () =>
+  {
+    for (
+      const [first, second, place] of [
+        [conversationRun(), groupRun(), inPrivate],
+        [groupRun(), conversationRun(), inTheGroup],
+      ] as const
+    )
+    {
+      const base = new Base();
+      await base.call(first, "schedule_check_in", checkIn);
+      expect(await base.call(second, "schedule_check_in", checkIn))
+        .toEqual({ scheduled: false, reason: "ALREADY_SCHEDULED" });
+      expect(base.timers).toMatchObject([{ ...place, status: "PENDING" }]);
+    }
+  });
+
+  it("cannot go to a group from the private chat, which does not say which one", async () =>
+  {
+    const base = new Base();
+    expect(await base.call(conversationRun(), "schedule_check_in", toGroup))
+      .toEqual({ scheduled: false, reason: "ASK_IN_THE_GROUP" });
+    expect(base.timers).toEqual([]);
+  });
+
+  it("does not come back by itself after the Person cancelled it, only when they ask for its place", async () =>
+  {
+    const base = new Base();
+    await base.call(groupRun(), "schedule_check_in", checkIn);
+    const run = groupRun();
+    await base.capability.context?.(run);
+    await base.call(run, "cancel_follow_up", { index: 0 });
+    expect(await base.call(groupRun(), "schedule_check_in", checkIn)).toMatchObject({ scheduled: false });
+    expect(waiting(base)).toEqual([]);
+    expect(await base.call(groupRun(), "schedule_check_in", toGroup)).toEqual({ scheduled: true });
+    expect(waiting(base)).toMatchObject([inTheGroup]);
+  });
+
+  it("is still the Person's when the first call stopped before keeping whose it is", async () =>
+  {
+    const base = new Base();
+    await base.call(groupRun(), "schedule_check_in", checkIn);
+    base.stored.clear();
+    expect(await base.call(groupRun(), "schedule_check_in", checkIn)).toMatchObject({ scheduled: false });
+    expect(await base.call(conversationRun(), "stop_check_ins", { subject: "consulta" }))
+      .toMatchObject({ cancelledCheckIns: 1 });
+  });
+
+  it("is each member's own in a Group, also on the same subject and day", async () =>
+  {
+    const base = new Base();
+    const other = groupRun("019b0000-0000-7000-8000-000000000002");
+    await base.call(groupRun(), "schedule_check_in", checkIn);
+    expect(await base.call(other, "schedule_check_in", checkIn)).toEqual({ scheduled: true });
+    // Asked in private: the other member's stays in the Group.
+    expect(await base.call(conversationRun(), "stop_check_ins", { subject: "consulta" }))
+      .toEqual({ stoppedSubjects: ["consulta"], cancelledCheckIns: 1 });
+    expect(base.timers.map(({ status }) => status)).toEqual(["CANCELLED", "PENDING"]);
   });
 
   it("is one per Person, subject and day, whatever the words it came from", async () =>
@@ -276,8 +370,8 @@ describe("the Follow-ups in a turn", () =>
       .toEqual({ cancelled: false, reason: "UNKNOWN_INDEX" });
     expect(await base.capability.context?.(run)).toEqual({
       followUps: [
-        { index: 0, summary: "First", dueAt: first.dueAt },
-        { index: 1, summary: "Second", dueAt: second.dueAt },
+        { index: 0, summary: "First", dueAt: first.dueAt, subject: "consulta" },
+        { index: 1, summary: "Second", dueAt: second.dueAt, subject: "consulta" },
       ],
       stoppedCheckInSubjects: [],
     });

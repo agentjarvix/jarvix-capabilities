@@ -6,6 +6,7 @@ import type {
 } from "@agentjarvix/sdk/capability";
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
+import { isAbout, pendingCheckIns } from "./check-ins.ts";
 import { FollowUpTimerSchema } from "./follow-up-policy.ts";
 import { caseFollowUpIndexKey, sourceOf, workBinding } from "./follow-up-scheduling.ts";
 import { readStoppedSubjects, resumeSubject, stopSubject } from "./stopped-subjects.ts";
@@ -26,7 +27,16 @@ async function projectFollowUps(timers: CapabilityTimers, run: CapabilityRun): P
     ? []
     : await timers.listPending(run.timerBinding, maximumListedFollowUps, run.requestContext);
   run.requestContext.set(followUpIndexKey, listed.map((followUp) => followUp.timerId));
-  return listed.map((followUp, index) => ({ index, summary: followUp.context, dueAt: followUp.dueAt }));
+  return listed.map((followUp, index) =>
+  {
+    const { subject } = FollowUpTimerSchema.parse(followUp.settings);
+    return {
+      index,
+      summary: followUp.context,
+      dueAt: followUp.dueAt,
+      ...(subject === null ? {} : { subject }),
+    };
+  });
 }
 
 /**
@@ -110,7 +120,7 @@ export function createFollowUpTools(timers: CapabilityTimers, data: CapabilityDa
     stop_check_ins: createTool({
       id: "stop_check_ins",
       description:
-        "Stop check-ins on one subject when the Person asks you not to ask about it anymore, using their own words for the subject. It changes only that subject and also cancels the check-ins on it that are still scheduled.",
+        "Stop check-ins on one subject when the Person asks you not to ask about it anymore, using their own words for the subject. It changes only that subject and also cancels the check-ins on it that are still scheduled, in private and in the groups.",
       inputSchema: SubjectInputSchema,
       outputSchema: StopOutputSchema,
       async execute(input, context)
@@ -120,7 +130,7 @@ export function createFollowUpTools(timers: CapabilityTimers, data: CapabilityDa
         const stoppedSubjects = await stopSubject(data, personId, input.subject, run.requestContext);
         return {
           stoppedSubjects,
-          cancelledCheckIns: await cancelCheckIns(timers, run, personId, input.subject),
+          cancelledCheckIns: await cancelCheckIns(timers, data, run, personId, input.subject),
         };
       },
     }),
@@ -143,22 +153,15 @@ export function createFollowUpTools(timers: CapabilityTimers, data: CapabilityDa
 
 async function cancelCheckIns(
   timers: CapabilityTimers,
+  data: CapabilityDataStore,
   run: CapabilityRun,
   personId: string,
   subject: string,
 ): Promise<number>
 {
-  const pending = await timers.listPending(
-    { personId, ownerGroupId: null },
-    maximumCaseFollowUps,
-    run.requestContext,
-  );
   const cancelled = await Promise.all(
-    pending.filter((followUp) =>
-    {
-      const settings = FollowUpTimerSchema.parse(followUp.settings);
-      return settings.source === "CHECK_IN" && settings.subject?.toLowerCase() === subject.toLowerCase();
-    }).map((followUp) => timers.cancel(followUp.timerId, run.requestContext)),
+    (await pendingCheckIns(timers, data, run, personId)).filter((checkIn) => isAbout(checkIn, subject))
+      .map((checkIn) => timers.cancel(checkIn.timerId, run.requestContext)),
   );
   return cancelled.filter(Boolean).length;
 }

@@ -10,6 +10,7 @@ import type {
 import { createTool } from "@mastra/core/tools";
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { comparable, isAbout, isOnDay, pendingCheckIns, rememberGroupCheckIn } from "./check-ins.ts";
 import { type FollowUpTimer, FollowUpTimerSchema } from "./follow-up-policy.ts";
 import { localDate } from "./local-date.ts";
 import { readStoppedSubjects } from "./stopped-subjects.ts";
@@ -30,9 +31,12 @@ const ScheduleOutputSchema = z.strictObject({
     "STOPPED_SUBJECT",
     "ALREADY_SCHEDULED",
     "UNKNOWN_INDEX",
+    "ASK_IN_THE_GROUP",
   ]).optional(),
   /** How many earlier Follow-ups the new date took the place of. */
   replaced: z.int().positive().optional(),
+  /** The check-in was scheduled for another place, and is no longer there. */
+  moved: z.literal(true).optional(),
   scheduledDueAt: z.iso.datetime({ offset: true }).optional(),
   scheduledContext: z.string().optional(),
   stoppedSubjects: z.array(z.string()).readonly().optional(),
@@ -65,6 +69,9 @@ export const CheckInInputSchema = z.strictObject({
   dueAt: z.iso.datetime({ offset: true }).describe("When to check in or remind, with its UTC offset."),
   context: ContextSchema,
   relevance: RelevanceSchema,
+  askedPlace: z.enum(["GROUP", "PRIVATE"]).nullable().describe(
+    "Only when the Person asks where it arrives: PRIVATE for their private chat with you, GROUP for this group. One already scheduled on the same subject and day then moves there. Null when they did not ask, and never GROUP on your own for something they told you in private.",
+  ),
 });
 
 function digest(...parts: readonly string[]): string
@@ -267,7 +274,27 @@ function schedule(timers: CapabilityTimers, run: CapabilityRun, binding: WorkBin
   }, run.requestContext);
 }
 
-/** A check-in on a dated fact learned, unrequested, for the acting Person's direct Conversation. */
+interface CheckInPlace
+{
+  readonly personId: string | null;
+  readonly ownerGroupId: string | null;
+  readonly conversationId: string | null;
+}
+
+/** Where a check-in arrives: where it was asked, unless the Person asked for their private chat. */
+function checkInPlace(
+  run: CapabilityRun,
+  personId: string,
+  askedPlace: z.infer<typeof CheckInInputSchema>["askedPlace"],
+): CheckInPlace
+{
+  const binding = run.timerBinding;
+  return binding === null || binding.ownerGroupId === null || askedPlace === "PRIVATE"
+    ? { personId, ownerGroupId: null, conversationId: null }
+    : { personId: null, ownerGroupId: binding.ownerGroupId, conversationId: binding.conversationId };
+}
+
+/** A check-in on a dated fact learned, unrequested, where the fact was told: the Group, or the Person's private chat. */
 export function createCheckInTool(
   timers: CapabilityTimers,
   data: CapabilityDataStore,
@@ -279,7 +306,7 @@ export function createCheckInTool(
     schedule_check_in: createTool({
       id: "schedule_check_in",
       description:
-        "Schedule one check-in with the Person in their direct conversation: it asks how something went after a dated fact they told you or you learned, such as an appointment. It is sent only if it still makes sense, at most 2 a day, never on a subject listed in stoppedCheckInSubjects, and a second one for the same subject on the same day is not scheduled, the one already scheduled being returned. A reminder the Person asks for is never a check-in. Choose a moment that suits them from the current time and their timezone.",
+        "Schedule one check-in about the Person who is talking: it asks how something went after a dated fact they told you or you learned, such as an appointment. It arrives where it was scheduled, in this group or in their private chat, unless they ask for another place in askedPlace. For a group, name the Person in the context, since everyone there reads it. It is sent only if it still makes sense, at most 2 a day, never on a subject listed in stoppedCheckInSubjects, and a second one for the same subject on the same day is not scheduled, the one already scheduled being returned. A reminder the Person asks for is never a check-in. Choose a moment that suits them from the current time and their timezone.",
       inputSchema: CheckInInputSchema,
       outputSchema: ScheduleOutputSchema,
       async execute(input, context)
@@ -287,47 +314,90 @@ export function createCheckInTool(
         context.abortSignal?.throwIfAborted();
         const { personId } = run;
         if (personId === null) return { scheduled: false, reason: "NO_AUDIENCE" as const };
+        const place = checkInPlace(run, personId, input.askedPlace);
+        // In private nothing says which group they mean.
+        if (input.askedPlace === "GROUP" && place.ownerGroupId === null)
+        {
+          return { scheduled: false, reason: "ASK_IN_THE_GROUP" as const };
+        }
         if (Date.parse(input.dueAt) <= now().getTime())
         {
           return { scheduled: false, reason: "NOT_IN_THE_FUTURE" as const };
         }
-        const subject = input.subject.toLowerCase();
         const stopped = await readStoppedSubjects(data, personId, run.requestContext);
-        if (stopped.some((existing) => existing.toLowerCase() === subject))
+        if (stopped.some((existing) => comparable(existing) === comparable(input.subject)))
         {
           return { scheduled: false, reason: "STOPPED_SUBJECT" as const, stoppedSubjects: stopped };
         }
         const dueDate = localDate(new Date(input.dueAt), run.timeZone);
-        const { timer, created } = await timers.schedule({
-          dueAt: input.dueAt,
-          workId: null,
-          personId,
-          ownerGroupId: null,
-          conversationId: null,
-          sourceId: null,
-          context: input.context,
-          settings: {
-            source: "CHECK_IN",
-            requested: false,
-            relevance: input.relevance,
-            subject: input.subject,
-          },
-          cancelOn: [],
-          // One check-in per Person, subject and day, whatever the message or the words it came from: the key is the
-          // content, so a repeat in a later message, or one the Person already cancelled, is the same check-in.
-          idempotencyKey: `check-in:${personId}:${digest(subject.trim(), dueDate)}`,
-        }, run.requestContext);
+        const pending = await pendingCheckIns(timers, data, run, personId);
+        const elsewhere = pending.filter((timer) =>
+          timer.ownerGroupId !== place.ownerGroupId && isAbout(timer, input.subject)
+          && isOnDay(timer, dueDate, run.timeZone)
+        );
+        // It stays where it is, and what it says is not repeated here: it may be private.
+        if (elsewhere.length > 0 && input.askedPlace === null)
+        {
+          return { scheduled: false, reason: "ALREADY_SCHEDULED" as const };
+        }
+        const { timer, created } = await scheduleCheckIn(timers, run, personId, place, input, dueDate);
+        // Also one that was already there: a first call may have stopped before keeping whose it is.
+        if (timer.status === "PENDING" && place.ownerGroupId !== null)
+        {
+          await rememberGroupCheckIn(data, run, personId, pending, {
+            timerId: timer.timerId,
+            ownerGroupId: place.ownerGroupId,
+          });
+        }
+        const cancelled = await Promise.all(
+          elsewhere.map(({ timerId }) => timers.cancel(timerId, run.requestContext)),
+        );
+        const moved = cancelled.some(Boolean) ? { moved: true as const } : {};
         return created
-          ? { scheduled: true }
+          ? { scheduled: true, ...moved }
           : {
             scheduled: false,
             reason: "ALREADY_SCHEDULED" as const,
             scheduledDueAt: timer.dueAt,
             scheduledContext: timer.context,
+            ...moved,
           };
       },
     }),
   };
+}
+
+/**
+ * One check-in per Person, place, subject and day, whatever the message or the words it came from: the key is the
+ * content, so a repeat in a later message, or one the Person already cancelled, is the same check-in. Only a Person who
+ * asks for the place gets a new one after a cancelled one, such as when it goes back to where it was.
+ */
+async function scheduleCheckIn(
+  timers: CapabilityTimers,
+  run: CapabilityRun,
+  personId: string,
+  place: CheckInPlace,
+  { askedPlace, context, dueAt, relevance, subject }: z.infer<typeof CheckInInputSchema>,
+  dueDate: string,
+): ReturnType<CapabilityTimers["schedule"]>
+{
+  const where = place.ownerGroupId === null ? personId : `${personId}:${place.ownerGroupId}`;
+  let idempotencyKey = `check-in:${where}:${digest(comparable(subject), dueDate)}`;
+  for (;;)
+  {
+    const kept = await timers.schedule({
+      ...place,
+      dueAt,
+      workId: null,
+      sourceId: null,
+      context,
+      settings: { source: "CHECK_IN", requested: false, relevance, subject },
+      cancelOn: [],
+      idempotencyKey,
+    }, run.requestContext);
+    if (kept.created || askedPlace === null || kept.timer.status !== "CANCELLED") return kept;
+    idempotencyKey = `check-in:${where}:after:${kept.timer.timerId}`;
+  }
 }
 
 /** The pace of insistence and the daily limit, as the application, the tenant or the request set them. */
