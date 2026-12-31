@@ -15,11 +15,11 @@
               "Inter",
               "DM Sans"
             ],
-            "description": "The application's font; left out, it is Inter."
+            "description": "The agent's font; left out, it is Inter."
           },
           "colors": {
             "type": "object",
-            "description": "The application's colors; a color left out keeps the neutral look.",
+            "description": "The agent's colors; a color left out keeps the neutral look.",
             "properties": {
               "background": {
                 "type": "string",
