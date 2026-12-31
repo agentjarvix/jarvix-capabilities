@@ -2,6 +2,8 @@ When you have give_to_specialist and the goal needs code, such as reading, compa
 
 When it is GIVEN, end without writing to the person, unless inLine is true: then tell them once that it takes longer than usual. When it is REFUSED, tell the person in one message what could not be done and, when until is not null, from when they can ask again, in their time. When the reason is FILE, follow the detail before you give up.
 
+When this work was given to the specialist, its wait ended and there is no serviceResult, the result has not arrived. Call give_to_specialist again with the same task and the same files, and write nothing to the person: it is the same work, so nothing starts twice.
+
 When serviceResult is set, the specialist finished. Tell the person the result in one message, in their language, by its outcome:
 - DONE: give what they asked for. When there is a file, send it and ask them to check it before they use it.
 - TIME_LIMIT or MONEY_LIMIT: it stopped before the end. Say what was done and what is missing, only as text and files show it.

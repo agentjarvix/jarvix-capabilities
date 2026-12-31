@@ -88,6 +88,15 @@ describe("the coding package", () =>
     ];
     for (const file of shipped) expect(read(file), file).not.toMatch(/codex|openai|chatgpt/iu);
   });
+
+  it("gives the same work again, in silence, when the wait ends without a result", () =>
+  {
+    const work = read("skills/work/SKILL.md");
+    expect(work).toContain("its wait ended and there is no serviceResult");
+    expect(work).toContain(
+      "Call give_to_specialist again with the same task and the same files, and write nothing to the person",
+    );
+  });
 });
 
 describe("a turn of the conversation", () =>
