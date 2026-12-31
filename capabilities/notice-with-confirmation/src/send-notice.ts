@@ -12,12 +12,12 @@ export const SendNoticeInputSchema = z.strictObject({
     `The greeting needs ${namePlaceholder}`,
   ).refine(
     (text) => text.split(requesterPlaceholder).length === 2,
-    `The greeting must contain ${requesterPlaceholder} literally, exactly once, where the name of who asks goes; never write the name itself, code puts it in`,
+    `The greeting must contain ${requesterPlaceholder} literally, exactly once, where the name of whom you write for goes; never write the name itself, code puts it in`,
   ).refine(
     (text) => !/[{}]/u.test(text.replaceAll(requesterPlaceholder, "").replaceAll(namePlaceholder, "")),
     `The only marks in the text are ${namePlaceholder} and ${requesterPlaceholder}, written exactly so`,
   ).describe(
-    `The notice, the same for everyone, written from the request and asking for the confirmation. Its greeting presents you: put ${namePlaceholder} where each person's name goes and ${requesterPlaceholder} literally, exactly once, where the name of who asks goes. Code puts both in.`,
+    `The notice, the same for everyone, written from the request and asking for the confirmation. Its greeting presents you: put ${namePlaceholder} where each person's name goes and ${requesterPlaceholder} literally, exactly once, where the name of whom you write for goes. Code puts both in.`,
   ),
   participantReferences: z.array(z.string().trim().min(1)).min(1).optional().describe(
     "Who receives it, by reference, such as P1. Without it, every participant who was not contacted yet.",

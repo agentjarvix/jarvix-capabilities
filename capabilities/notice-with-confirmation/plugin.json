@@ -1,6 +1,6 @@
 {
   "name": "notice-with-confirmation",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Sends the same notice to a list of people and follows who confirmed.",
   "extensions": {
     "com.agentjarvix": {

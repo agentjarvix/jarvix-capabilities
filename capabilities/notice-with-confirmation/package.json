@@ -1,6 +1,6 @@
 {
   "name": "@agentjarvix/capability-notice-with-confirmation",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Sends the same notice to a list of people and tracks who confirmed. A capability for Jarvix, the AI agent runtime that gets things done with people on WhatsApp, Telegram, Teams, Slack and Discord.",
   "keywords": [
