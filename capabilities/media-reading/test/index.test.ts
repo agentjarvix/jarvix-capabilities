@@ -55,28 +55,26 @@ it("declares a valid manifest", () =>
   });
 });
 
-it("reads an audio and a photo with the application's account and model of each one", async () =>
+it("reads an audio and a photo with the platform's model of each one, and asks nobody else", async () =>
 {
+  const asked: string[] = [];
   const workersAi = vi.fn<WorkersAi>((alias) =>
-    Promise.resolve({ accountId: `${alias}-account`, apiKey: `${alias}-key`, model: `${alias}-model` })
+    Promise.resolve({
+      run: async ({ body }) =>
+      {
+        for await (const chunk of body) expect(chunk.length).toBeGreaterThan(0);
+        asked.push(alias);
+        return { success: true, result: { text: "Oi", response: "Uma foto" } };
+      },
+    })
   );
-  const calls: string[] = [];
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) =>
-  {
-    const authorization = new Headers(options?.headers).get("authorization") ?? "";
-    calls.push(`${String(url instanceof Request ? url.url : url)} ${authorization}`);
-    await new Response(options?.body).text();
-    return Response.json({ success: true, result: { text: "Oi", response: "Uma foto" } });
-  });
+  const fetch = vi.spyOn(globalThis, "fetch");
   const media = reading(workersAi);
   const signal = new AbortController().signal;
   await expect(media.transcribe(chunks(), signal, { locale: "pt-BR", texts: [] })).resolves.toBe("Oi");
   await expect(media.describe(chunks(), "image/png", signal)).resolves.toBe("Uma foto");
-  const base = "https://api.cloudflare.com/client/v4/accounts";
-  expect(calls).toEqual([
-    `${base}/audio-account/ai/run/audio-model Bearer audio-key`,
-    `${base}/photos-account/ai/run/photos-model Bearer photos-key`,
-  ]);
+  expect(asked).toEqual(["audio", "photos"]);
+  expect(fetch).not.toHaveBeenCalled();
   expect(workersAi.mock.calls.every(([, context]) => context === requestContext)).toBe(true);
 });
 

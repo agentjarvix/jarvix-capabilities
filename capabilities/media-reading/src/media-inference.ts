@@ -3,11 +3,6 @@ import { z } from "zod";
 import { streamBase64Json } from "./media-stream.ts";
 import type { TranscriptionHints } from "./transcription-contract.ts";
 
-interface StreamingRequestInit extends RequestInit
-{
-  readonly duplex: "half";
-}
-
 const TranscriptionResponseSchema = z.object({
   success: z.literal(true),
   result: z.object({ text: z.string().regex(/\S/u) }),
@@ -35,7 +30,7 @@ export function transcriptionPrefix(hints: TranscriptionHints): string
   return (fields === "{}" ? "{" : fields.slice(0, -1) + ",") + "\"audio\":\"";
 }
 
-/** Workers AI streaming transport; bytes are encoded incrementally. */
+/** Asks the platform's model and checks its answer. The bytes are encoded as they are read. */
 export class CloudflareMediaInference
 {
   constructor(private readonly workersAi: WorkersAiModel)
@@ -88,7 +83,7 @@ export class CloudflareMediaInference
     return parsed.data.result.response;
   }
 
-  private async request(
+  private request(
     chunks: AsyncIterable<Uint8Array>,
     prefix: string,
     suffix: string,
@@ -100,72 +95,6 @@ export class CloudflareMediaInference
     {
       for await (const text of streamBase64Json(chunks, prefix, suffix)) yield encoder.encode(text);
     }
-    return this.send(`run/${this.workersAi.model}`, "application/json", encoded(), signal);
-  }
-
-  private async send(
-    path: string,
-    contentType: string,
-    iterator: AsyncGenerator<Uint8Array>,
-    signal: AbortSignal,
-  ): Promise<unknown>
-  {
-    signal.throwIfAborted();
-    const body = new ReadableStream<Uint8Array>({
-      async pull(controller)
-      {
-        try
-        {
-          const next = await iterator.next();
-          if (next.done) controller.close();
-          else controller.enqueue(next.value);
-        }
-        catch (error)
-        {
-          controller.error(error);
-        }
-      },
-      async cancel()
-      {
-        await iterator.return(undefined);
-      },
-    });
-    const options: StreamingRequestInit = {
-      method: "POST",
-      headers: { authorization: `Bearer ${this.workersAi.apiKey}`, "content-type": contentType },
-      body,
-      duplex: "half",
-      signal,
-    };
-    let response: Response;
-    try
-    {
-      response = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${
-          encodeURIComponent(this.workersAi.accountId)
-        }/ai/${path}`,
-        options,
-      );
-    }
-    catch (error)
-    {
-      signal.throwIfAborted();
-      if (!(error instanceof TypeError)) throw error;
-      throw new MediaInferenceError("Workers AI media request unavailable", { cause: error });
-    }
-    if (!response.ok)
-    {
-      throw new MediaInferenceError(`Workers AI media request failed with status ${String(response.status)}`);
-    }
-    try
-    {
-      return await response.json();
-    }
-    catch (error)
-    {
-      signal.throwIfAborted();
-      if (!(error instanceof SyntaxError)) throw error;
-      throw new MediaInferenceError("Workers AI media response is not valid JSON", { cause: error });
-    }
+    return this.workersAi.run({ contentType: "application/json", body: encoded(), signal });
   }
 }
