@@ -26,7 +26,7 @@ const HandOverOutputSchema = z.discriminatedUnion("status", [
 ]);
 type HandOverOutput = z.infer<typeof HandOverOutputSchema>;
 
-/** Passes this conversation, only to whom the application named. Without anyone there is no tool. */
+/** Passes this conversation, only to whom the app named. Without anyone there is no tool. */
 export function createHandOverTool(
   conversation: Pick<CapabilityConversations, "handOver">,
   run: CapabilityRun,

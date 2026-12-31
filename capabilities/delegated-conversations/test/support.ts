@@ -99,7 +99,7 @@ export function conversationRun(change: Partial<CapabilityRun> = {}): Capability
     scope: "PRIVATE",
     ownConversation: true,
     identifiedSpeaker: false,
-    tenantId: "019b0000-0000-7000-8000-00000000000c",
+    agentId: "019b0000-0000-7000-8000-00000000000c",
     personId: "019b0000-0000-7000-8000-000000000001",
     externalPersonId: null,
     owner: { conversationId },

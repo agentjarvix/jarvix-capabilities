@@ -61,7 +61,7 @@ it("opens a work for each fact that the application sends", async () =>
   const fact = { requestId: "request-1", fact: "Ana has not come for ten days", people: [] };
   expect(await capability.onFact?.(fact, conversationRun({ kind: "COMPOSITION" })))
     .toEqual({ action: "START_WORK", goal: "Follow up: Ana has not come for ten days" });
-  expect(runtimeManifest().wakes).toContainEqual({ on: "APPLICATION_FACT" });
+  expect(runtimeManifest().wakes).toContainEqual({ on: "APP_FACT" });
 });
 
 const commitment = {

@@ -21,7 +21,7 @@ function run(change: Partial<CapabilityRun>): CapabilityRun
     scope: "PRIVATE",
     ownConversation: true,
     identifiedSpeaker: false,
-    tenantId: "019b0000-0000-7000-8000-00000000000c",
+    agentId: "019b0000-0000-7000-8000-00000000000c",
     personId: null,
     externalPersonId: null,
     owner: { workId: "019b0000-0000-7000-8000-00000000000a" },

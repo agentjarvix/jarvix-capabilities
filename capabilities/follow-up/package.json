@@ -53,11 +53,11 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@agentjarvix/sdk": "0.2.0",
+    "@agentjarvix/sdk": "0.4.0",
     "@mastra/core": "1.91.0"
   },
   "peerDependencies": {
-    "@agentjarvix/sdk": "~0.2.0",
+    "@agentjarvix/sdk": "~0.4.0",
     "@mastra/core": "^1.91.0"
   },
   "publishConfig": {

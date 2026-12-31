@@ -172,7 +172,7 @@ export function workRun(change: Partial<CapabilityRun> = {}): CapabilityRun
     scope: "PRIVATE",
     ownConversation: false,
     identifiedSpeaker: false,
-    tenantId: "019b0000-0000-7000-8000-00000000000c",
+    agentId: "019b0000-0000-7000-8000-00000000000c",
     personId: null,
     externalPersonId: null,
     owner: { workId },

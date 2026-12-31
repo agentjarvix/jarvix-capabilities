@@ -2,7 +2,7 @@ import type { CapabilityRun } from "@agentjarvix/sdk/capability";
 import { type PersonReference, PersonReferenceSchema } from "@agentjarvix/sdk/contract";
 import { z } from "zod";
 
-/** The application's rule. When a conversation is passed, and to whom of these, is in its own instructions. */
+/** The app's rule. When a conversation is passed, and to whom of these, is in its own instructions. */
 const HandoverSettingsSchema = z.strictObject({
   answerers: z.array(PersonReferenceSchema).readonly().default([]),
   teamMayReturn: z.boolean().default(false),
@@ -15,7 +15,7 @@ export function handoverSettings({ settings }: Pick<CapabilityRun, "settings">):
   return HandoverSettingsSchema.parse(settings);
 }
 
-/** The id by which the application named them, which its instructions use too. */
+/** The id by which the app named them, which its instructions use too. */
 export function namedId(person: PersonReference): string
 {
   return "externalPersonId" in person ? person.externalPersonId : person.personId;

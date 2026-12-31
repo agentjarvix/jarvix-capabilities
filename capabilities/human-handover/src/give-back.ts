@@ -18,7 +18,7 @@ const GiveBackOutputSchema = z.strictObject({
 });
 
 /**
- * Only someone whom the application named, when it lets them, and only in private: the list has the names of other
+ * Only someone whom the app named, when it lets them, and only in private: the list has the names of other
  * people.
  */
 function mayReturn(run: CapabilityRun): boolean

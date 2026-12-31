@@ -30,7 +30,7 @@ const SettingsSchema = z.strictObject({
 
 export default defineCapability((host) =>
 {
-  /** Each application's look is built once: fonts load when a renderer is built. */
+  /** Each agent's look is built once: fonts load when a renderer is built. */
   const looks = new Map<string, RichReplyRenderers>();
   return {
     tools: (run) =>

@@ -45,7 +45,7 @@
           "on": "TIMER"
         },
         {
-          "on": "APPLICATION_FACT"
+          "on": "APP_FACT"
         }
       ]
     }

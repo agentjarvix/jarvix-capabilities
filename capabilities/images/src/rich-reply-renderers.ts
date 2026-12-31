@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { createRenderer, defineTheme, type Renderer, type ThemeOverrides } from "rich-reply";
 import { z } from "zod";
 
-/** The fonts that an application may choose; Inter is the library's own. */
+/** The fonts that an agent may have; Inter is the library's own. */
 export const FontSchema = z.enum(["Inter", "DM Sans"]);
 export type ImageFont = z.infer<typeof FontSchema>;
 
@@ -17,7 +17,7 @@ const fonts: Readonly<Record<ImageFont, NonNullable<ThemeOverrides["fonts"]>>> =
   },
 };
 
-/** The application's colors; without them, the library's own neutral look and font. */
+/** The agent's colors; without them, the library's own neutral look and font. */
 export type ImageColors = NonNullable<ThemeOverrides["colors"]>;
 
 /** The renderers of one look, one per locale, each built once: fonts load when it is built. */

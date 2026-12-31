@@ -33,7 +33,7 @@ function run(kind: CapabilityRun["kind"], settings: JsonObject = {}): Capability
     identifiedSpeaker: false,
     personId: null,
     externalPersonId: null,
-    tenantId: "019b0000-0000-7000-8000-000000000001",
+    agentId: "019b0000-0000-7000-8000-000000000001",
     owner: { conversationId },
     workCapability: null,
     wakeId: null,

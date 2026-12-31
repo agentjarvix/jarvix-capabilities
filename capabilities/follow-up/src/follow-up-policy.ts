@@ -52,7 +52,7 @@ function mostRelevantFirst(first: FollowUp, second: FollowUp): number
  * Apply the delivery rules to the due Follow-ups of one audience, as a set.
  * A requested Follow-up is always delivered and never counts against the limit. Of the unrequested ones the most
  * relevant (then the earliest due) fill what is left of the daily limit, which counts the day each one is delivered,
- * and the others are dropped. There is no delivery window here: the tenant's hours are the base's.
+ * and the others are dropped. There is no delivery window here: the agent's hours are the base's.
  */
 export function decideFollowUps<Due extends FollowUp>(
   due: readonly Due[],

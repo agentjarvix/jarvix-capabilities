@@ -400,7 +400,7 @@ async function scheduleCheckIn(
   }
 }
 
-/** The pace of insistence and the daily limit, as the application, the tenant or the request set them. */
+/** The pace of insistence and the daily limit, as the platform, the agent or the request set them. */
 export const FollowUpSettingsSchema = z.object({
   intervalMinutes: z.int().positive().optional(),
   /** How many messages one person gets after the first without answering. */
