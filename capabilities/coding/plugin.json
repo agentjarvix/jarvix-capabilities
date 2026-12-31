@@ -1,0 +1,73 @@
+{
+  "name": "coding",
+  "version": "0.2.0",
+  "description": "Gives a specialist with a computer what needs code: files to read or compare, a file to make, an app to connect.",
+  "extensions": {
+    "com.agentjarvix": {
+      "kind": "CORE",
+      "entry": "./dist/index.js",
+      "needsWork": true,
+      "joinsOpenedWork": false,
+      "settings": {
+        "type": "object",
+        "properties": {
+          "whoMayAsk": {
+            "type": "string",
+            "enum": [
+              "anyone",
+              "team",
+              "owner"
+            ],
+            "default": "anyone",
+            "description": "Who may ask: anyone, only the agent's team, or only its owners."
+          },
+          "perPersonInDay": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 3,
+            "description": "How many a person may ask for in 24 hours. One that ended because there was no room does not count."
+          },
+          "busyInWindow": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 3,
+            "description": "How many of a person's may end because there was no room, within busyWindowMinutes, before the next one waits."
+          },
+          "busyWindowMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 60,
+            "description": "The minutes in which busyInWindow counts."
+          },
+          "atOnceInTenant": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 3,
+            "description": "How many of the whole tenant may run at the same time. The others wait in the line."
+          },
+          "timeLimitSeconds": {
+            "type": "integer",
+            "minimum": 60,
+            "default": 3600,
+            "description": "The most time that each one may take, in seconds."
+          }
+        },
+        "additionalProperties": false
+      },
+      "runs": {
+        "conversation": [
+          "CONVERSATION"
+        ],
+        "work": [
+          "WORK"
+        ]
+      },
+      "wakes": [
+        {
+          "on": "MESSAGE",
+          "scope": "ANY"
+        }
+      ]
+    }
+  }
+}

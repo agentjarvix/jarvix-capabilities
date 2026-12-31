@@ -1,0 +1,66 @@
+{
+  "name": "@agentjarvix/capability-coding",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Gives a specialist with a computer what needs code: reading and comparing files, making a file, connecting an app. A capability for Jarvix, the AI agent runtime that gets things done with people on WhatsApp, Telegram, Teams, Slack and Discord.",
+  "keywords": [
+    "jarvix",
+    "jarvix-capability",
+    "ai-agent",
+    "ai-agents",
+    "agent-plugin",
+    "agent-skill",
+    "agent-runtime",
+    "agentic-ai",
+    "typescript",
+    "whatsapp",
+    "conversational-ai",
+    "llm",
+    "coding-agent",
+    "spreadsheets",
+    "file-generation"
+  ],
+  "homepage": "https://agentjarvix.com/en/capabilities/",
+  "bugs": {
+    "url": "https://github.com/agentjarvix/community/issues/new?template=bug-report.yml"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentjarvix/jarvix-capabilities.git",
+    "directory": "capabilities/coding"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./plugin.json": "./plugin.json"
+  },
+  "files": [
+    "dist",
+    "plugin.json",
+    "skills"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@agentjarvix/sdk": "0.4.0",
+    "@mastra/core": "1.91.0"
+  },
+  "peerDependencies": {
+    "@agentjarvix/sdk": "~0.4.0",
+    "@mastra/core": "^1.91.0"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  }
+}
