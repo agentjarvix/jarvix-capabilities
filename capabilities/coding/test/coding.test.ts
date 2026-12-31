@@ -19,6 +19,7 @@ const defaults = {
 const task = {
   task: "Compare the three quotes and give the total of each one, in Portuguese.",
   files: [{ searchId: "019b0000-0000-7000-8000-0000000000aa", number: 2 }],
+  documents: ["ficha-de-cadastro#1"],
 };
 const dayLimit: SpecialistRefusal = {
   status: "REFUSED",
@@ -94,7 +95,7 @@ describe("the coding package", () =>
     const work = read("skills/work/SKILL.md");
     expect(work).toContain("its wait ended and there is no serviceResult");
     expect(work).toContain(
-      "Call give_to_specialist again with the same task and the same files, and write nothing to the person",
+      "Call give_to_specialist again with the same task, files and documents, and write nothing to the person",
     );
   });
 });
@@ -150,7 +151,7 @@ describe("a turn of the conversation", () =>
 
 describe("a run of a work", () =>
 {
-  it("gives the task, the files and the limits, and says that it started", async () =>
+  it("gives the task, the files, the documents and the limits, and says that it started", async () =>
   {
     const base = new Base();
     const run = runOf("WORK", { atOnceInTenant: 1 });
@@ -164,6 +165,14 @@ describe("a run of a work", () =>
       signal,
     ]]);
     expect(base.standing).not.toHaveBeenCalled();
+  });
+
+  it("asks for a form of the business by its key, and for one file back", () =>
+  {
+    const tool = read("src/give-to-specialist.ts");
+    expect(tool).toContain("an empty form to fill in or a template");
+    expect(tool).toContain("deliver one file; when there are several, one zip");
+    expect(read("skills/work/SKILL.md")).toContain("whose key goes in documents");
   });
 
   it("asks to tell the person that it takes longer only when others are ahead", async () =>

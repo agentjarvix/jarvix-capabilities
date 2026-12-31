@@ -5,12 +5,15 @@ import { codingRules, mayAsk, notAllowed } from "./coding-settings.ts";
 
 const GiveToSpecialistInputSchema = z.strictObject({
   task: z.string().trim().min(1).describe(
-    "Everything that the specialist has to know, as it sees nothing else of the conversation or of this work: what to do, with every fact, number and name that it needs, what each file is, and what to give back, with the language and the format. Leave out what it does not need about people.",
+    "Everything that the specialist has to know, as it sees nothing else of the conversation or of this work: what to do, with every fact, number and name that it needs, what each file is, the answers that go in a form, and what to give back, with the language and the format. Ask it to deliver one file; when there are several, one zip. Leave out what it does not need about people.",
   ),
   files: z.array(z.strictObject({
     searchId: z.uuid().describe("The searchId that search_media gave."),
     number: z.int().positive().describe("The number that the file has in that search."),
   })).describe("The files that it needs, found with search_media. Empty when it needs none."),
+  documents: z.array(z.string().trim().min(1).max(600)).describe(
+    "The documents of the business that it needs whole, such as an empty form to fill in or a template: for each one, the key of any of its passages, as the search or the read of the Knowledge Base gave it. Only a document that came from a file can go. Empty when it needs none.",
+  ),
 });
 const GiveToSpecialistOutputSchema = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("GIVEN"), inLine: z.boolean(), detail: z.string() }),
