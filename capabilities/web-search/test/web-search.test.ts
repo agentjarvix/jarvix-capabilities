@@ -1,3 +1,4 @@
+import type { ReadDrawnPage } from "@agentjarvix/sdk/capability";
 import { RequestContext } from "@mastra/core/request-context";
 import { noopObserve } from "@mastra/core/tools";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -106,6 +107,8 @@ it("shares the persisted quota across two native tool bindings", async () =>
       modelTimeoutMs: 1000,
       maxOutputTokens: 100,
     },
+    readDrawnPage: null,
+    requestContext: new RequestContext(),
     search: new WebSearch(quota, new TavilySearch("key", fetchRequest), 2),
     analysis,
   };
@@ -121,4 +124,53 @@ it("shares the persisted quota across two native tool bindings", async () =>
   await expect(first.execute({ query: "third", openPages: false }, options))
     .rejects.toBeInstanceOf(WebSearchQuotaExhausted);
   expect(fetchRequest).toHaveBeenCalledTimes(2);
+});
+
+it("analyzes the page as a browser drew it when it came almost empty, for the run that asks", async () =>
+{
+  const fetchRequest = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+    results: [
+      { title: "Drawn", url: "https://example.org/drawn", content: "first excerpt" },
+      { title: "Blocked", url: "https://example.org/blocked", content: "second excerpt" },
+    ],
+  }));
+  const readPage = vi.fn<typeof readPublicPage>((source) =>
+    Promise.resolve(
+      source.title === "Drawn"
+        ? { text: "Menu", failure: null }
+        : { text: source.content, failure: "HTTP_ERROR" },
+    )
+  );
+  const readDrawnPage = vi.fn<ReadDrawnPage>().mockResolvedValue({
+    status: "DRAWN",
+    text: "Open from 8 to 18",
+  });
+  const analyze = vi.fn().mockResolvedValue({ summary: "From 8 to 18", sourceUrls: [] });
+  const requestContext = new RequestContext();
+  const tool = createInformativeSearchTool({
+    limits: {
+      pageLimits: { timeoutMs: 1000, maxBytes: 1000, maxRedirects: 2 },
+      modelTimeoutMs: 1000,
+      maxOutputTokens: 100,
+    },
+    readDrawnPage,
+    requestContext,
+    search: new WebSearch(quota, new TavilySearch("key", fetchRequest), 1, readPage),
+    analysis: { analyze },
+  });
+  if (tool.execute === undefined) throw new Error("Tool unavailable");
+  const { signal } = new AbortController();
+  await tool.execute(
+    { query: "opening hours", openPages: true },
+    { requestContext: new RequestContext(), observe: noopObserve, abortSignal: signal },
+  );
+  expect(readDrawnPage).toHaveBeenCalledOnce();
+  const [page, askedFor, askedSignal] = readDrawnPage.mock.calls[0] ?? [];
+  expect(page).toEqual({ address: "https://example.org/drawn", charactersBefore: 4 });
+  expect(askedFor).toBe(requestContext);
+  expect(askedSignal).toBe(signal);
+  expect(analyze.mock.calls[0]?.[1]).toEqual([
+    { url: "https://example.org/drawn", excerpt: "first excerpt", pageText: "Open from 8 to 18" },
+    { url: "https://example.org/blocked", excerpt: "second excerpt", pageText: null },
+  ]);
 });

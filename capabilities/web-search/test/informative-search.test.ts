@@ -52,6 +52,7 @@ it("performs a fresh search and transient analysis for each question", async () 
   const analysis = new WebAnalysis(withUnusedFallback({ model: { doStream }, providerOptions: {} }));
   const request = {
     openPages: true,
+    drawPage: null,
     pageLimits: { timeoutMs: 1000, maxBytes: 1000, maxRedirects: 2 },
     modelTimeoutMs: 1000,
     maxOutputTokens: 100,
@@ -107,6 +108,7 @@ it("opens every page at once and times the search, the pages and the analysis ap
     {
       query: "question",
       openPages: true,
+      drawPage: null,
       pageLimits: { timeoutMs: 1000, maxBytes: 1000, maxRedirects: 2 },
       modelTimeoutMs: 1000,
       maxOutputTokens: 100,

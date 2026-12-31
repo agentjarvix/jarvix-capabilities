@@ -1,7 +1,8 @@
 # Jarvix capability: Web Search
 
 The agent looks something up on the internet during a conversation, when it needs information that it does not have. It
-searches with Tavily, within a monthly limit, and opens only pages that need no login.
+searches with Tavily, within a monthly limit, and opens only pages that need no login. When a page comes almost empty
+because a script draws it, and the server has a browser, the page is read with it.
 
 It is one of the [Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities). It comes with Jarvix Runtime,
 the AI agent runtime that gets things done with people on WhatsApp, Telegram, Teams, Slack and Discord. An application

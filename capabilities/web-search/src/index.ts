@@ -29,6 +29,8 @@ export default defineCapability((host) =>
             modelTimeoutMs: environment.TIMEOUT_MS,
             maxOutputTokens: 8000,
           },
+          readDrawnPage: host.readDrawnPage ?? null,
+          requestContext: run.requestContext,
           search,
           analysis: {
             analyze: async (...question) =>

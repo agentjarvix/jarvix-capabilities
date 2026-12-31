@@ -1,6 +1,7 @@
 import type { LanguageModelV3, LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { Agent } from "@mastra/core/agent";
 import { Mastra } from "@mastra/core/mastra";
+import { RequestContext } from "@mastra/core/request-context";
 import { InMemoryStore } from "@mastra/core/storage";
 import { createMockModel } from "@mastra/core/test-utils/llm-mock";
 import { expect, it, vi } from "vitest";
@@ -54,6 +55,8 @@ it("searches again for a second native Agent request", async () =>
       modelTimeoutMs: 1000,
       maxOutputTokens: 100,
     },
+    readDrawnPage: null,
+    requestContext: new RequestContext(),
     search,
     analysis: new WebAnalysis(
       withUnusedFallback({ model: { doStream: analysisStream }, providerOptions: {} }),
@@ -168,6 +171,8 @@ it("passes a simulated homonym clarification through the native Agent tool", asy
       modelTimeoutMs: 1000,
       maxOutputTokens: 100,
     },
+    readDrawnPage: null,
+    requestContext: new RequestContext(),
     search,
     analysis: new WebAnalysis(
       withUnusedFallback({ model: { doStream: analysisStream }, providerOptions: {} }),

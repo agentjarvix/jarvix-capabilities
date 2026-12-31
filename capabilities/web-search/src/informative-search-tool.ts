@@ -1,4 +1,6 @@
+import type { ReadDrawnPage } from "@agentjarvix/sdk/capability";
 import type { LanguageModelV2ToolResultOutput } from "@ai-sdk/provider";
+import type { RequestContext } from "@mastra/core/request-context";
 import { createTool, isValidationError } from "@mastra/core/tools";
 import { z } from "zod";
 import { informativeSearch, type InformativeSearchRequest } from "./informative-search.ts";
@@ -6,6 +8,9 @@ import { informativeSearch, type InformativeSearchRequest } from "./informative-
 export interface InformativeSearchToolBinding
 {
   readonly limits: Pick<InformativeSearchRequest, "pageLimits" | "modelTimeoutMs" | "maxOutputTokens">;
+  readonly readDrawnPage: ReadDrawnPage | null;
+  /** The run's own, by which the server knows for whom a page is drawn. */
+  readonly requestContext: RequestContext;
   readonly search: Parameters<typeof informativeSearch>[1];
   readonly analysis: Parameters<typeof informativeSearch>[2];
 }
@@ -45,18 +50,23 @@ export function createInformativeSearchTool(binding: InformativeSearchToolBindin
     },
     async execute(input, context)
     {
-      context.abortSignal?.throwIfAborted();
+      const { abortSignal } = context;
+      abortSignal?.throwIfAborted();
+      const { readDrawnPage, requestContext } = binding;
       const outcome = await informativeSearch(
         {
           query: input.query,
           openPages: input.openPages,
           ...binding.limits,
+          drawPage: readDrawnPage === null
+            ? null
+            : (page) => readDrawnPage(page, requestContext, abortSignal),
         },
         binding.search,
         binding.analysis,
         context.tracingContext,
       );
-      context.abortSignal?.throwIfAborted();
+      abortSignal?.throwIfAborted();
       return outcome;
     },
   });

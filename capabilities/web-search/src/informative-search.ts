@@ -1,4 +1,5 @@
 import type { TracingContext } from "@mastra/core/observability";
+import { drawnWhenSparse, type DrawPage } from "./drawn-page.ts";
 import type { PageFailure, PageLimits } from "./public-page-reader.ts";
 import { timedStep } from "./timed-step.ts";
 import type { WebAnalysis, WebAnalysisResult, WebAnalysisSource } from "./web-analysis.ts";
@@ -9,6 +10,8 @@ export interface InformativeSearchRequest
   readonly query: string;
   readonly openPages: boolean;
   readonly pageLimits: PageLimits;
+  /** Null when the server has no browser: a page is then only read the simple way. */
+  readonly drawPage: DrawPage | null;
   readonly modelTimeoutMs: number;
   readonly maxOutputTokens: number;
 }
@@ -42,7 +45,12 @@ export async function informativeSearch(
     ? await timedStep(
       tracing,
       "jarvix-informative-pages",
-      () => Promise.all(results.map((result) => search.open(result, request.pageLimits))),
+      () =>
+        Promise.all(results.map(async (result) =>
+        {
+          const page = await search.open(result, request.pageLimits);
+          return request.drawPage === null ? page : drawnWhenSparse(page, result.url, request.drawPage);
+        })),
     )
     : results.map(() => null);
   const sources: WebAnalysisSource[] = [];
