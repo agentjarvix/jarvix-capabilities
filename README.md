@@ -43,7 +43,7 @@ the [Vision](docs/VISION.md).
 
 ## The capabilities
 
-These nine come with Jarvix Runtime. An application turns them on; it does not install them one by one.
+These ten come with Jarvix Runtime. An application turns them on; it does not install them one by one.
 
 | Capability | What it does | Settings |
 |---|---|---|
@@ -56,6 +56,7 @@ These nine come with Jarvix Runtime. An application turns them on; it does not i
 | [Media Reading](capabilities/media-reading) · [spec](docs/media-reading.spec.md) | Reads the audio, photos and PDFs that people send | |
 | [Images](capabilities/images) · [spec](docs/images.spec.md) | Answers with a ready image, such as a table or a chart | `font`, `colors` |
 | [Web Search](capabilities/web-search) · [spec](docs/web-search.spec.md) | Looks something up on the internet | |
+| [Coding](capabilities/coding) · [spec](docs/coding.spec.md) | Gives what needs code to a specialist: compares files, makes a document, connects an app | `whoMayAsk`, `perPersonInDay`, `busyInWindow`, `busyWindowMinutes`, `atOnceInTenant`, `timeLimitSeconds` |
 
 How an application turns them on and fills their settings is in
 [How capabilities work](https://agentjarvix.com/en/docs/capabilities-overview/).
