@@ -219,6 +219,19 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12)(yaml@2.9.1))
 
+  capabilities/coding:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@agentjarvix/sdk':
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+      '@mastra/core':
+        specifier: 1.91.0
+        version: 1.91.0(zod@4.6.7)
+
   capabilities/delegated-conversations:
     dependencies:
       zod:
@@ -226,8 +239,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -239,8 +252,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -252,8 +265,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -268,8 +281,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -277,8 +290,8 @@ importers:
   capabilities/interview:
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -290,8 +303,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -303,8 +316,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -316,8 +329,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))
       '@mastra/core':
         specifier: 1.91.0
         version: 1.91.0(zod@4.6.7)
@@ -335,8 +348,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@agentjarvix/sdk':
-        specifier: 0.2.0
-        version: 0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
+        specifier: 0.4.0
+        version: 0.4.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))
       '@ai-sdk/provider':
         specifier: 4.0.39
         version: 4.0.39
@@ -376,12 +389,12 @@ packages:
       express:
         optional: true
 
-  '@agentjarvix/sdk@0.2.0':
-    resolution: {integrity: sha512-UvRHK4fYipBN0VqXJlB+W9TQoCT7M5L6WPkpKVe3eevsqCawtEcnliNnhu5RpNOErW3WxAxO6T6iQcJYPfBoDQ==}
+  '@agentjarvix/sdk@0.4.0':
+    resolution: {integrity: sha512-JIipF81KY+JXmPZyGuaRUSJNbgjJpWGvidp253EvhSXQxWO7WAgAru8RQsFYV+7noFdo0h08xkYEGyfqjn6y/w==}
     engines: {node: '>=26.15.1'}
     peerDependencies:
-      '@ai-sdk/provider': 4.0.39
-      '@mastra/core': 1.91.0
+      '@ai-sdk/provider': ^4.0.39
+      '@mastra/core': ^1.91.0
       '@modelcontextprotocol/core': ^2.4.0
       '@modelcontextprotocol/node': ^2.1.2
       '@types/pg': ^8.23.1
@@ -2110,7 +2123,7 @@ snapshots:
       jose: 6.3.1
       uuid: 11.1.1
 
-  '@agentjarvix/sdk@0.2.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))':
+  '@agentjarvix/sdk@0.4.0(@ai-sdk/provider@4.0.39)(@mastra/core@1.91.0(zod@4.6.7))':
     dependencies:
       ipaddr.js: 2.5.0
       jose: 6.3.1
@@ -2118,6 +2131,16 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@ai-sdk/provider': 4.0.39
+      '@mastra/core': 1.91.0(zod@4.6.7)
+
+  '@agentjarvix/sdk@0.4.0(@ai-sdk/provider@4.0.40)(@mastra/core@1.91.0(zod@4.6.7))':
+    dependencies:
+      ipaddr.js: 2.5.0
+      jose: 6.3.1
+      standardwebhooks: 1.4.2
+      zod: 4.6.7
+    optionalDependencies:
+      '@ai-sdk/provider': 4.0.40
       '@mastra/core': 1.91.0(zod@4.6.7)
 
   '@ai-sdk/provider-utils@4.0.69(zod@4.6.7)':

@@ -6,7 +6,7 @@
     "format": "dprint fmt --config config/format/dprint.json --config-discovery=false",
     "format:check": "dprint check --config config/format/dprint.json --config-discovery=false",
     "typecheck": "pnpm --filter \"./capabilities/*\" typecheck",
-    "lint": "eslint --config config/eslint/eslint.config.js --max-warnings 0 capabilities",
+    "lint": "NODE_OPTIONS=--max-old-space-size=6000 eslint --config config/eslint/eslint.config.js --max-warnings 0 capabilities",
     "test": "vitest run --config config/typescript/vitest.config.ts",
     "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test"
   },
